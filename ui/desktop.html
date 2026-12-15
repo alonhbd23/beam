@@ -1,0 +1,2050 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+<title>Beam</title>
+<style>
+  :root {
+    --beam-canvas: #F2F5FA;
+    --beam-canvas-grad-1: #F8FAFF;
+    --beam-canvas-grad-2: #EAF0FA;
+    --beam-glass: rgba(255, 255, 255, 0.72);
+    --beam-glass-strong: rgba(255, 255, 255, 0.88);
+    --beam-glass-elevated: rgba(255, 255, 255, 0.94);
+    --beam-control-bg: rgba(15, 23, 42, 0.055);
+    --beam-control-pill: #FFFFFF;
+    --beam-rim: rgba(15, 23, 42, 0.075);
+    --beam-rim-strong: rgba(15, 23, 42, 0.13);
+    --beam-catchlight: rgba(255, 255, 255, 0.85);
+    --beam-ink: #0F172A;
+    --beam-ink-secondary: #334155;
+    --beam-ink-tertiary: #64748B;
+    --beam-ink-muted: #94A3B8;
+    --beam-signal: #007AFF;
+    --beam-signal-hover: #0066D6;
+    --beam-signal-soft: rgba(0, 122, 255, 0.11);
+    --beam-signal-ring: rgba(0, 122, 255, 0.22);
+    --beam-emerald: #28CD41;
+    --beam-emerald-soft: rgba(40, 205, 65, 0.13);
+    --beam-amber: #FF9500;
+    --beam-amber-soft: rgba(255, 149, 0, 0.14);
+    --beam-coral: #FF3B30;
+    --beam-coral-soft: rgba(255, 59, 48, 0.12);
+    --beam-scrim: rgba(15, 23, 42, 0.28);
+    --beam-shadow-card: 0 0 0 1px rgba(15, 23, 42, 0.055), 0 8px 24px -6px rgba(15, 23, 42, 0.08), 0 2px 6px -1px rgba(15, 23, 42, 0.04);
+    --beam-shadow-float: 0 0 0 1px rgba(15, 23, 42, 0.07), 0 22px 48px -12px rgba(15, 23, 42, 0.18), 0 6px 16px -4px rgba(15, 23, 42, 0.08);
+    --beam-radar-stroke: rgba(0, 122, 255, 0.17);
+    --beam-radar-fill: rgba(0, 122, 255, 0.035);
+    --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-out-quart: cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  [data-theme="dark"] {
+    --beam-canvas: #0B0E14;
+    --beam-canvas-grad-1: #111723;
+    --beam-canvas-grad-2: #090C12;
+    --beam-glass: rgba(22, 28, 40, 0.72);
+    --beam-glass-strong: rgba(26, 33, 47, 0.86);
+    --beam-glass-elevated: rgba(30, 38, 54, 0.94);
+    --beam-control-bg: rgba(255, 255, 255, 0.07);
+    --beam-control-pill: rgba(255, 255, 255, 0.14);
+    --beam-rim: rgba(255, 255, 255, 0.085);
+    --beam-rim-strong: rgba(255, 255, 255, 0.16);
+    --beam-catchlight: rgba(255, 255, 255, 0.11);
+    --beam-ink: #F8FAFC;
+    --beam-ink-secondary: #CBD5E1;
+    --beam-ink-tertiary: #94A3B8;
+    --beam-ink-muted: #64748B;
+    --beam-signal: #0A84FF;
+    --beam-signal-hover: #3399FF;
+    --beam-signal-soft: rgba(10, 132, 255, 0.16);
+    --beam-signal-ring: rgba(10, 132, 255, 0.30);
+    --beam-emerald: #30D158;
+    --beam-emerald-soft: rgba(48, 209, 88, 0.16);
+    --beam-amber: #FF9F0A;
+    --beam-amber-soft: rgba(255, 159, 10, 0.18);
+    --beam-coral: #FF453A;
+    --beam-coral-soft: rgba(255, 69, 58, 0.18);
+    --beam-scrim: rgba(2, 6, 14, 0.58);
+    --beam-shadow-card: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 12px 28px -8px rgba(0, 0, 0, 0.45);
+    --beam-shadow-float: 0 0 0 1px rgba(255, 255, 255, 0.11), 0 28px 60px -12px rgba(0, 0, 0, 0.68);
+    --beam-radar-stroke: rgba(10, 132, 255, 0.22);
+    --beam-radar-fill: rgba(10, 132, 255, 0.05);
+  }
+
+  .no-transitions *, .no-transitions *::before, .no-transitions *::after {
+    transition: none !important;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans Hebrew", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    background: radial-gradient(120% 90% at 50% 100%, var(--beam-canvas-grad-1) 0%, var(--beam-canvas-grad-2) 100%);
+    color: var(--beam-ink);
+  }
+
+  .tabular { font-variant-numeric: tabular-nums; }
+  .bidi-auto { unicode-bidi: plaintext; }
+
+  .app-shell {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  /* ---------- Top Floating Translucent Chrome ---------- */
+  .topbar {
+    position: relative;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 20px;
+    background: var(--beam-glass);
+    backdrop-filter: blur(26px) saturate(180%);
+    -webkit-backdrop-filter: blur(26px) saturate(180%);
+    border-bottom: 1px solid var(--beam-rim);
+    box-shadow: inset 0 1px 0 var(--beam-catchlight);
+    gap: 12px;
+  }
+
+  .brand-cluster {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .brand-logo {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    flex-shrink: 0;
+    filter: drop-shadow(0 2px 5px rgba(0, 122, 255, 0.18));
+  }
+
+  .brand-titles {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+
+  .brand-name {
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    color: var(--beam-ink);
+  }
+
+  .brand-sub {
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--beam-ink-tertiary);
+  }
+
+  .radio-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 32px;
+    padding: 0 12px;
+    border-radius: 999px;
+    border: 1px solid var(--beam-rim);
+    background: var(--beam-glass-strong);
+    color: var(--beam-ink-secondary);
+    font-size: 12px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: transform 140ms var(--ease-out-quart), background-color 150ms ease, border-color 150ms ease;
+  }
+  .radio-pill:hover {
+    border-color: var(--beam-rim-strong);
+    background: var(--beam-glass-elevated);
+  }
+  .radio-pill:active { transform: scale(0.96); }
+
+  .status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--beam-amber);
+    box-shadow: 0 0 0 3px var(--beam-amber-soft);
+    flex-shrink: 0;
+  }
+  .status-dot.ready {
+    background: var(--beam-emerald);
+    box-shadow: 0 0 0 3px var(--beam-emerald-soft);
+  }
+  .status-dot.offline {
+    background: var(--beam-coral);
+    box-shadow: 0 0 0 3px var(--beam-coral-soft);
+  }
+  .status-dot.scanning {
+    background: var(--beam-signal);
+    box-shadow: 0 0 0 4px var(--beam-signal-soft);
+    animation: dotPulse 1.2s ease-in-out infinite;
+  }
+
+  @keyframes dotPulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.25); opacity: 0.7; }
+  }
+
+  .toolbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    height: 34px;
+    padding: 0 13px;
+    border-radius: 10px;
+    border: 1px solid var(--beam-rim);
+    background: var(--beam-glass-strong);
+    color: var(--beam-ink);
+    font-size: 12.5px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), inset 0 1px 0 var(--beam-catchlight);
+    transition: transform 140ms var(--ease-out-quart), background-color 140ms ease, border-color 140ms ease, opacity 140ms ease;
+  }
+  .btn:hover:not(:disabled) {
+    background: var(--beam-glass-elevated);
+    border-color: var(--beam-rim-strong);
+  }
+  .btn:not(:disabled):active { transform: scale(0.96); }
+  .btn:disabled { opacity: 0.45; cursor: default; }
+  .btn-primary {
+    background: var(--beam-signal);
+    border-color: rgba(255, 255, 255, 0.16);
+    color: #FFFFFF;
+    box-shadow: 0 4px 12px rgba(0, 122, 255, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  }
+  .btn-primary:hover:not(:disabled) {
+    background: var(--beam-signal-hover);
+    border-color: rgba(255, 255, 255, 0.24);
+  }
+  .btn-subtle {
+    background: var(--beam-signal-soft);
+    border-color: rgba(0, 122, 255, 0.18);
+    color: var(--beam-signal);
+    box-shadow: none;
+  }
+  .btn-subtle:hover:not(:disabled) {
+    background: rgba(0, 122, 255, 0.17);
+    border-color: rgba(0, 122, 255, 0.28);
+  }
+  .btn-icon { width: 34px; padding: 0; }
+  .btn svg { width: 15px; height: 15px; flex-shrink: 0; }
+
+  .badge-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: var(--beam-signal);
+    color: #FFF;
+    font-size: 10.5px;
+    font-weight: 700;
+  }
+
+  /* ---------- Central Spatial Radar Stage ---------- */
+  .radar-stage {
+    position: relative;
+    flex: 1;
+    width: 100%;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .radar-field {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .radar-ring {
+    position: absolute;
+    left: 50%;
+    bottom: 62px;
+    transform: translate(-50%, 50%);
+    border-radius: 50%;
+    border: 1.2px solid var(--beam-radar-stroke);
+    background: radial-gradient(circle, transparent 58%, var(--beam-radar-fill) 100%);
+  }
+  .radar-ring.r1 { width: 220px; height: 220px; }
+  .radar-ring.r2 { width: 420px; height: 420px; }
+  .radar-ring.r3 { width: 640px; height: 640px; }
+  .radar-ring.r4 { width: 880px; height: 880px; opacity: 0.65; }
+
+  .radar-pulse {
+    position: absolute;
+    left: 50%;
+    bottom: 62px;
+    width: 160px;
+    height: 160px;
+    border-radius: 50%;
+    border: 1.8px solid var(--beam-signal);
+    transform: translate(-50%, 50%) scale(0.5);
+    opacity: 0;
+    animation: sonarExpand 4.2s cubic-bezier(0.16, 0.84, 0.44, 1) infinite;
+  }
+  .radar-pulse.p2 { animation-delay: 2.1s; }
+  .radar-stage.mode-off .radar-pulse { display: none; }
+
+  @keyframes sonarExpand {
+    0% { transform: translate(-50%, 50%) scale(0.45); opacity: 0.55; }
+    100% { transform: translate(-50%, 50%) scale(5.4); opacity: 0; }
+  }
+
+  .stage-header {
+    position: relative;
+    z-index: 10;
+    margin-top: 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 0 20px;
+  }
+
+  .queued-banner {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 14px;
+    border-radius: 999px;
+    background: var(--beam-signal);
+    color: #FFF;
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: 0 8px 20px -4px rgba(0, 122, 255, 0.38);
+    animation: enterPop 260ms var(--ease-spring) both;
+  }
+  .queued-cancel {
+    background: rgba(255, 255, 255, 0.2);
+    border: none;
+    color: #FFF;
+    border-radius: 999px;
+    padding: 2px 9px;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .queued-cancel:hover { background: rgba(255, 255, 255, 0.3); }
+
+  .stage-hint {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--beam-ink-tertiary);
+    text-align: center;
+  }
+
+  .peers-arena {
+    position: relative;
+    z-index: 10;
+    flex: 1;
+    width: 100%;
+    max-width: 860px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 20px;
+    padding: 12px 28px 130px;
+    align-content: center;
+  }
+
+  .empty-orbit {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    max-width: 400px;
+    text-align: center;
+    padding: 20px 24px;
+    border-radius: 22px;
+    background: var(--beam-glass);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid var(--beam-rim);
+    box-shadow: var(--beam-shadow-card);
+  }
+  .empty-orbit-title { font-size: 15px; font-weight: 650; color: var(--beam-ink); }
+  .empty-orbit-desc { font-size: 12.5px; line-height: 1.5; color: var(--beam-ink-tertiary); }
+
+  /* Peer Device Card */
+  .peer-card {
+    position: relative;
+    width: 168px;
+    padding: 16px 14px 15px;
+    border-radius: 24px;
+    background: var(--beam-glass-strong);
+    backdrop-filter: blur(22px) saturate(180%);
+    -webkit-backdrop-filter: blur(22px) saturate(180%);
+    border: 1px solid var(--beam-rim);
+    box-shadow: var(--beam-shadow-card), inset 0 1px 0 var(--beam-catchlight);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    transition: transform 180ms var(--ease-spring), box-shadow 180ms ease, border-color 180ms ease, background-color 180ms ease;
+    animation: enterPop 300ms var(--ease-spring) both;
+  }
+  .peer-card:hover {
+    transform: translateY(-3px);
+    background: var(--beam-glass-elevated);
+    border-color: var(--beam-signal-ring);
+    box-shadow: var(--beam-shadow-float);
+  }
+  .peer-card:active { transform: scale(0.96); }
+  .peer-card.drop-target {
+    border-color: var(--beam-signal);
+    background: var(--beam-signal-soft);
+    transform: scale(1.04);
+    box-shadow: 0 0 0 3px var(--beam-signal-ring), var(--beam-shadow-float);
+  }
+
+  .peer-trust-btn {
+    position: absolute;
+    top: 9px;
+    inset-inline-end: 9px;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--beam-ink-muted);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 150ms ease, transform 140ms var(--ease-out-quart), color 150ms ease, background-color 150ms ease;
+  }
+  .peer-card:hover .peer-trust-btn,
+  .peer-trust-btn.trusted { opacity: 1; }
+  .peer-trust-btn.trusted {
+    color: #F59E0B;
+    background: rgba(245, 158, 11, 0.12);
+  }
+  .peer-trust-btn:hover { background: var(--beam-control-bg); }
+  .peer-trust-btn:active { transform: scale(0.92); }
+
+  .avatar-wrap {
+    position: relative;
+    width: 90px;
+    height: 90px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .avatar-circle {
+    width: 78px;
+    height: 78px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 35%, rgba(255, 255, 255, 0.92), rgba(226, 236, 252, 0.55));
+    border: 1px solid var(--beam-rim);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 4px 12px rgba(15, 23, 42, 0.06);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 200ms var(--ease-spring), background-color 200ms ease;
+  }
+  [data-theme="dark"] .avatar-circle {
+    background: radial-gradient(circle at 50% 35%, rgba(45, 58, 82, 0.85), rgba(20, 27, 40, 0.75));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 6px 14px rgba(0, 0, 0, 0.35);
+  }
+  .avatar-circle img.device-art {
+    width: 70px;
+    height: 70px;
+    object-fit: contain;
+    pointer-events: none;
+    filter: drop-shadow(0 3px 5px rgba(15, 23, 42, 0.10));
+  }
+
+  .progress-ring-svg {
+    position: absolute;
+    inset: 0;
+    width: 90px;
+    height: 90px;
+    transform: rotate(-90deg);
+    pointer-events: none;
+  }
+  .progress-ring-track {
+    fill: none;
+    stroke: var(--beam-signal-soft);
+    stroke-width: 3.5;
+  }
+  .progress-ring-bar {
+    fill: none;
+    stroke: var(--beam-signal);
+    stroke-width: 3.5;
+    stroke-linecap: round;
+    transition: stroke-dashoffset 140ms linear;
+  }
+  .progress-ring-bar.done { stroke: var(--beam-emerald); }
+
+  .peer-name {
+    width: 100%;
+    font-size: 13.5px;
+    font-weight: 650;
+    color: var(--beam-ink);
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .peer-status {
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--beam-ink-tertiary);
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+  }
+  .peer-status.active { color: var(--beam-signal); font-weight: 600; }
+  .peer-status.done { color: var(--beam-emerald); font-weight: 600; }
+  .peer-status.err { color: var(--beam-coral); font-weight: 600; }
+
+  /* Self Anchor Node at Base of Radar */
+  .self-node {
+    position: absolute;
+    bottom: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 12;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .self-orb {
+    position: relative;
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    background: var(--beam-glass-elevated);
+    border: 1.5px solid rgba(0, 122, 255, 0.28);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 10px 26px rgba(0, 122, 255, 0.22), inset 0 1.5px 0 var(--beam-catchlight);
+    cursor: pointer;
+    transition: transform 160ms var(--ease-spring), border-color 160ms ease;
+  }
+  .self-orb:hover { transform: scale(1.06); border-color: var(--beam-signal); }
+  .self-orb:active { transform: scale(0.96); }
+  .self-orb img { width: 62px; height: 62px; object-fit: contain; pointer-events: none; }
+
+  .self-online-dot {
+    position: absolute;
+    bottom: 2px;
+    right: 3px;
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background: var(--beam-emerald);
+    border: 2.5px solid #FFFFFF;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.18);
+  }
+  .radar-stage.mode-off .self-online-dot { background: var(--beam-ink-muted); }
+
+  .self-label-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 11px;
+    border-radius: 999px;
+    background: var(--beam-glass-strong);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--beam-rim);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--beam-ink-secondary);
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+  }
+  .self-label-pill:hover { border-color: var(--beam-rim-strong); color: var(--beam-ink); }
+
+  /* ---------- Live Transfer Floating Dynamic Island ---------- */
+  .transfer-island {
+    position: absolute;
+    bottom: 120px;
+    left: 0;
+    right: 0;
+    margin-inline: auto;
+    z-index: 25;
+    width: min(476px, calc(100vw - 36px));
+    padding: 12px 14px;
+    border-radius: 20px;
+    background: var(--beam-glass-elevated);
+    backdrop-filter: blur(28px) saturate(190%);
+    -webkit-backdrop-filter: blur(28px) saturate(190%);
+    border: 1px solid var(--beam-rim-strong);
+    box-shadow: var(--beam-shadow-float), inset 0 1px 0 var(--beam-catchlight);
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    animation: enterPop 280ms var(--ease-spring) both;
+  }
+
+  .island-thumb {
+    width: 48px;
+    height: 48px;
+    border-radius: 11px;
+    flex-shrink: 0;
+    background: var(--beam-signal-soft);
+    border: 1px solid var(--beam-rim);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--beam-signal);
+    overflow: hidden;
+  }
+  .island-thumb img { width: 100%; height: 100%; object-fit: cover; }
+
+  .island-body {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .island-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .island-title {
+    font-size: 13.5px;
+    font-weight: 650;
+    color: var(--beam-ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .island-speed { font-size: 11.5px; font-weight: 600; color: var(--beam-signal); flex-shrink: 0; }
+  .island-speed.done { color: var(--beam-emerald); }
+
+  .progress-track {
+    width: 100%;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--beam-control-bg);
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #007AFF, #34AADC);
+    transform-origin: left center;
+    transition: transform 110ms linear;
+  }
+  [dir="rtl"] .progress-fill { transform-origin: right center; }
+  .progress-fill.done { background: var(--beam-emerald); }
+
+  .island-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11.5px;
+    color: var(--beam-ink-tertiary);
+    gap: 8px;
+  }
+  .island-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+
+  /* ---------- Bottom Dock Controls ---------- */
+  .bottom-dock {
+    position: relative;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 11px 20px;
+    background: var(--beam-glass);
+    backdrop-filter: blur(26px) saturate(180%);
+    -webkit-backdrop-filter: blur(26px) saturate(180%);
+    border-top: 1px solid var(--beam-rim);
+    box-shadow: inset 0 1px 0 var(--beam-catchlight);
+  }
+
+  .dock-group { display: flex; align-items: center; gap: 8px; }
+  .dock-label { font-size: 12px; font-weight: 600; color: var(--beam-ink-tertiary); }
+
+  .segmented {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px;
+    border-radius: 10px;
+    background: var(--beam-control-bg);
+    border: 1px solid var(--beam-rim);
+    gap: 2px;
+  }
+  .seg-btn {
+    border: none;
+    background: transparent;
+    color: var(--beam-ink-secondary);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    height: 26px;
+    padding: 0 10px;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: background-color 140ms ease, color 140ms ease, transform 120ms var(--ease-out-quart);
+  }
+  .seg-btn:hover { color: var(--beam-ink); }
+  .seg-btn:active { transform: scale(0.96); }
+  .seg-btn.active {
+    background: var(--beam-control-pill);
+    color: var(--beam-ink);
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+  }
+
+  /* ---------- Modals & Sheets ---------- */
+  .scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background: var(--beam-scrim);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    animation: fadeIn 180ms ease both;
+  }
+
+  .glass-sheet {
+    width: min(426px, 100%);
+    border-radius: 26px;
+    padding: 22px;
+    background: var(--beam-glass-elevated);
+    backdrop-filter: blur(32px) saturate(190%);
+    -webkit-backdrop-filter: blur(32px) saturate(190%);
+    border: 1px solid var(--beam-rim-strong);
+    box-shadow: var(--beam-shadow-float), inset 0 1px 0 var(--beam-catchlight);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    animation: sheetEnter 320ms var(--ease-spring) both;
+  }
+
+  .offer-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .offer-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--beam-signal-soft);
+    color: var(--beam-signal);
+    font-size: 11.5px;
+    font-weight: 700;
+  }
+  .offer-timer { font-size: 12px; font-weight: 600; color: var(--beam-ink-tertiary); }
+
+  .offer-preview-box {
+    position: relative;
+    width: 100%;
+    height: 186px;
+    border-radius: 16px;
+    background: var(--beam-control-bg);
+    border: 1px solid var(--beam-rim);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .offer-preview-box img { width: 100%; height: 100%; object-fit: cover; }
+  .offer-preview-fallback {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    color: var(--beam-signal);
+  }
+  .offer-preview-fallback img.device-art { width: 92px; height: 92px; object-fit: contain; }
+
+  .offer-title { font-size: 17px; font-weight: 700; letter-spacing: -0.015em; line-height: 1.3; color: var(--beam-ink); }
+  .offer-sub { font-size: 13px; color: var(--beam-ink-secondary); margin-top: -8px; }
+
+  .offer-files-list {
+    max-height: 110px;
+    overflow-y: auto;
+    border-radius: 12px;
+    background: var(--beam-control-bg);
+    padding: 8px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .offer-file-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--beam-ink-secondary);
+    gap: 10px;
+  }
+  .offer-file-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+  .offer-file-size { color: var(--beam-ink-tertiary); flex-shrink: 0; }
+
+  .trust-check-row {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--beam-ink-secondary);
+    cursor: pointer;
+  }
+  .trust-check-row input { width: 16px; height: 16px; accent-color: var(--beam-signal); cursor: pointer; }
+
+  .sheet-actions { display: grid; grid-template-columns: 1fr 1.25fr; gap: 10px; }
+  .sheet-actions .btn { height: 40px; border-radius: 12px; font-size: 13.5px; }
+
+  /* History Slide-over Drawer */
+  .drawer-scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    background: rgba(15, 23, 42, 0.16);
+    display: flex;
+    justify-content: flex-end;
+    animation: fadeIn 160ms ease both;
+  }
+  .history-drawer {
+    width: min(375px, 92vw);
+    height: 100%;
+    background: var(--beam-glass-elevated);
+    backdrop-filter: blur(30px) saturate(185%);
+    -webkit-backdrop-filter: blur(30px) saturate(185%);
+    border-inline-start: 1px solid var(--beam-rim-strong);
+    box-shadow: var(--beam-shadow-float);
+    display: flex;
+    flex-direction: column;
+    animation: slideInEnd 280ms var(--ease-spring) both;
+  }
+  @keyframes slideInEnd {
+    from { transform: translateX(32px); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+  }
+  [dir="rtl"] @keyframes slideInEnd {
+    from { transform: translateX(-32px); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+  }
+
+  .drawer-head {
+    padding: 16px 18px;
+    border-bottom: 1px solid var(--beam-rim);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .drawer-title { font-size: 15.5px; font-weight: 700; }
+  .drawer-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .hist-card {
+    padding: 11px;
+    border-radius: 15px;
+    background: var(--beam-control-bg);
+    border: 1px solid var(--beam-rim);
+    display: flex;
+    align-items: center;
+    gap: 11px;
+  }
+  .hist-thumb {
+    width: 46px;
+    height: 46px;
+    border-radius: 10px;
+    background: var(--beam-glass-strong);
+    border: 1px solid var(--beam-rim);
+    overflow: hidden;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--beam-signal);
+  }
+  .hist-thumb img { width: 100%; height: 100%; object-fit: cover; }
+  .hist-thumb img.device-art { object-fit: contain; padding: 4px; }
+  .hist-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+  .hist-name { font-size: 13px; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hist-meta { font-size: 11px; color: var(--beam-ink-tertiary); }
+  .hist-btns { display: flex; gap: 5px; }
+
+  .qr-frame {
+    align-self: center;
+    padding: 14px;
+    border-radius: 20px;
+    background: #FFFFFF;
+    box-shadow: 0 4px 18px rgba(15, 23, 42, 0.08), 0 0 0 1px rgba(15, 23, 42, 0.06);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .text-input {
+    width: 100%;
+    height: 40px;
+    padding: 0 13px;
+    border-radius: 11px;
+    border: 1px solid var(--beam-rim-strong);
+    background: var(--beam-control-bg);
+    color: var(--beam-ink);
+    font-family: inherit;
+    font-size: 13.5px;
+    outline: none;
+    user-select: text;
+  }
+  .text-input:focus {
+    border-color: var(--beam-signal);
+    box-shadow: 0 0 0 3px var(--beam-signal-soft);
+  }
+
+  .drop-veil {
+    position: fixed;
+    inset: 12px;
+    z-index: 45;
+    border-radius: 24px;
+    border: 2px dashed var(--beam-signal);
+    background: rgba(0, 122, 255, 0.08);
+    backdrop-filter: blur(4px);
+    pointer-events: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--beam-signal);
+  }
+
+  .toast-stack {
+    position: fixed;
+    top: 66px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 80;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    pointer-events: none;
+  }
+  .toast-pill {
+    padding: 8px 16px;
+    border-radius: 999px;
+    background: var(--beam-glass-elevated);
+    backdrop-filter: blur(20px);
+    border: 1px solid var(--beam-rim-strong);
+    box-shadow: var(--beam-shadow-float);
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--beam-ink);
+    animation: enterPop 220ms var(--ease-spring) both;
+  }
+
+  @keyframes enterPop {
+    from { opacity: 0; transform: scale(0.97) translateY(8px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  @keyframes sheetEnter {
+    from { opacity: 0; transform: scale(0.98) translateY(12px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .radar-pulse { display: none !important; }
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 120ms !important;
+    }
+  }
+</style>
+</head>
+<body>
+<input type="file" id="browserFilePicker" multiple style="display:none" />
+<div class="app-shell" id="app">
+  <header class="topbar">
+    <div class="brand-cluster">
+      <img src="/assets/beam.svg" alt="Beam" class="brand-logo" />
+      <div class="brand-titles">
+        <div class="brand-name">Beam</div>
+        <div class="brand-sub" id="brandSub">AirDrop &amp; Instant Sharing</div>
+      </div>
+      <button class="radio-pill" id="radioPill">
+        <span class="status-dot" id="radioDot"></span>
+        <span id="radioText">Starting AirDrop…</span>
+      </button>
+    </div>
+
+    <div class="toolbar-actions">
+      <button class="btn btn-primary" id="btnPickFiles">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        <span id="lblSendFiles">Send Files</span>
+      </button>
+      <button class="btn" id="btnSendUrl">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+        <span id="lblLink">Link</span>
+      </button>
+      <button class="btn btn-subtle" id="btnTurboQr">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3z"/><path d="M18 18h3v3h-3z"/><path d="M18 14h3"/><path d="M14 18v3"/></svg>
+        <span>Turbo QR</span>
+      </button>
+      <button class="btn" id="btnHistory">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+        <span id="lblRecent">Recent</span>
+        <span class="badge-count tabular" id="histBadge" style="display:none">0</span>
+      </button>
+      <button class="btn" id="btnLang" style="padding:0 10px;min-width:40px" title="Switch Language / החלף שפה">עב</button>
+      <button class="btn btn-icon" id="btnTheme" title="Toggle Light / Dark">
+        <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="radar-stage" id="radarStage">
+    <div class="radar-field">
+      <div class="radar-ring r1"></div>
+      <div class="radar-ring r2"></div>
+      <div class="radar-ring r3"></div>
+      <div class="radar-ring r4"></div>
+      <div class="radar-pulse p1"></div>
+      <div class="radar-pulse p2"></div>
+    </div>
+
+    <div class="stage-header" id="stageHeader">
+      <div id="queuedBannerSlot"></div>
+      <div class="stage-hint" id="stageHint">Looking for nearby AirDrop devices…</div>
+    </div>
+
+    <div class="peers-arena" id="peersArena"></div>
+    <div id="transferIslandSlot"></div>
+
+    <div class="self-node">
+      <div class="self-orb" id="selfOrb">
+        <img src="/assets/devices/pc-workstation.svg" alt="My Computer" />
+        <span class="self-online-dot"></span>
+      </div>
+      <div class="self-label-pill" id="selfNameBtn">
+        <span id="selfNameText">Discoverable as "Beam"</span>
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+      </div>
+    </div>
+  </main>
+
+  <footer class="bottom-dock">
+    <div class="dock-group">
+      <span class="dock-label" id="lblVisibleTo">Visible to:</span>
+      <div class="segmented" id="segMode">
+        <button class="seg-btn" data-mode="Everyone" id="segEveryone">Everyone</button>
+        <button class="seg-btn" data-mode="Contacts" id="segContacts">Trusted Only</button>
+        <button class="seg-btn" data-mode="Off" id="segOff">Off</button>
+      </div>
+    </div>
+
+    <div class="dock-group">
+      <span class="dock-label" id="lblOnReceive">Incoming:</span>
+      <div class="segmented" id="segAuto">
+        <button class="seg-btn" data-auto="always" id="segAutoAll">Auto-Accept All</button>
+        <button class="seg-btn" data-auto="trusted" id="segAutoTrusted">Trusted Devices</button>
+        <button class="seg-btn" data-auto="ask" id="segAutoAsk">Ask Every Time</button>
+      </div>
+    </div>
+
+    <div class="dock-group">
+      <button class="btn" id="btnOpenDownloads">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+        <span id="lblDownloads">Downloads</span>
+      </button>
+    </div>
+  </footer>
+</div>
+
+<div id="modalSlot"></div>
+<div id="drawerSlot"></div>
+<div id="dropVeil" class="drop-veil" style="display:none">Drop files to send via Beam</div>
+<div class="toast-stack" id="toastStack"></div>
+
+<script src="/assets/qrcode.min.js"></script>
+<script>
+(() => {
+  const I18N = {
+    en: {
+      brandSub: 'AirDrop & Instant Sharing',
+      sendFiles: 'Send Files',
+      link: 'Link',
+      recent: 'Recent',
+      visibleTo: 'Visible to:',
+      everyone: 'Everyone',
+      trustedOnly: 'Trusted Only',
+      off: 'Off',
+      incoming: 'Incoming:',
+      autoAll: 'Auto-Accept All',
+      autoTrusted: 'Trusted Devices',
+      autoAsk: 'Ask Every Time',
+      downloads: 'Downloads',
+      dropVeil: 'Drop files to send via Beam',
+      scanningBle: 'Scanning AirDrop devices…',
+      radioReady: (ch) => `AirDrop Ready${ch ? ' · Ch ' + ch : ''}`,
+      radioLanReady: 'LAN & Turbo Wi-Fi Ready',
+      radioChWarn: (ch) => `Wi-Fi Ch ${ch} (Use 6/44/149 for AirDrop)`,
+      radioOffline: 'AirDrop waiting for radio',
+      radioStarting: 'Starting AirDrop…',
+      selfOff: (n) => `${n} · Receiving Off`,
+      selfOn: (n) => `Discoverable as "${n}"`,
+      filesReady: (n) => `${n} files ready to send`,
+      clickDevice: '— click a device to send',
+      cancel: 'Cancel',
+      pickTargetHint: 'Select the iPhone, Mac, or PC to receive your files',
+      hintOff: 'Receiving is Off — you can still scan and send files to nearby devices',
+      hintEmpty: (n) => `Visible in AirDrop as "${n}" · Share directly from iPhone/Mac or click the radar to scan`,
+      hintPeers: 'Click a device to send files, drag files onto it, or paste with Ctrl+V',
+      emptyTitle: 'Ready for AirDrop & Turbo Wi-Fi',
+      emptyDesc: (n) => `On your iPhone or Mac, open Share → <strong>AirDrop</strong> and tap <strong>${n}</strong>.<br/>To send from this computer, unlock the target device or click Scan.`,
+      scanNow: 'Scan Nearby Devices',
+      turboVideoBtn: 'Turbo QR for Large Videos',
+      waitingAccept: 'Waiting…',
+      incomingAsk: 'Incoming…',
+      sentOk: 'Sent ✓',
+      receivedOk: 'Received ✓',
+      declined: 'Declined',
+      failed: 'Failed',
+      trustTipOn: 'Trusted device (Auto-Accept enabled)',
+      trustTipOff: 'Mark as Trusted device for Auto-Accept',
+      trustAdded: (n) => `${n} added to Trusted Devices`,
+      trustRemoved: (n) => `${n} removed from Trusted Devices`,
+      almostDone: 'Almost done',
+      etaSecs: (s) => `~${s}s left`,
+      fromPeer: (n) => `From <bdi>${n}</bdi>`,
+      toPeer: (n) => `To <bdi>${n}</bdi>`,
+      savedDownloads: 'Saved to Downloads ✓',
+      sentSuccess: 'Delivered ✓',
+      openBtn: 'Open',
+      folderBtn: 'In Folder',
+      openLinkBtn: 'Open Link',
+      incomingBadge: 'Incoming AirDrop',
+      wantsToShare: (n, s) => `<span class="bidi-auto">${n}</span> would like to share ${s}`,
+      incomingSub: (m) => `${m} · Saves directly to Downloads`,
+      alwaysAcceptFrom: (n) => `Always auto-accept from <strong class="bidi-auto">${n}</strong>`,
+      declineBtn: 'Decline',
+      acceptBtn: 'Accept & Save',
+      qrBadge: 'Turbo Wi-Fi 6 · Up to 100 MB/s',
+      closeBtn: 'Close',
+      qrTitle: 'Ultra-Fast Transfer for 4K Videos & Large Files',
+      qrSub: 'Scan with your iPhone or Android camera (no app required) to send or download at full Wi-Fi 6 speed',
+      stagedHeader: 'Files shared from this computer to phone:',
+      addFilesBtn: '+ Add Files',
+      noStaged: 'No files queued — click "+ Add Files" or drag files here',
+      stagedAddedToast: 'Added to Turbo QR download queue',
+      urlTitle: 'Send Link via AirDrop',
+      urlSub: 'Opens directly in Safari on the receiving iPhone or Mac',
+      urlNoPeers: 'No open AirDrop devices detected yet — unlock your iPhone or Mac first.',
+      sendLinkBtn: 'Send Link',
+      renameTitle: 'Computer Name in AirDrop',
+      renameSub: 'This name appears on nearby iPhones, iPads, Macs, and PCs',
+      saveBtn: 'Save',
+      nameSaved: (n) => `Name updated to "${n}"`,
+      recentTitle: 'Recent Transfers',
+      clearBtn: 'Clear',
+      noRecent: 'No recent transfers yet',
+      histFrom: (n) => `Received from <bdi>${n}</bdi>`,
+      histTo: (n) => `Sent to <bdi>${n}</bdi>`,
+      autoToast: (n) => `Auto-receiving from ${n}…`,
+      scanningToast: 'Scanning for nearby AirDrop devices…',
+    },
+    he: {
+      brandSub: 'AirDrop ושיתוף מהיר',
+      sendFiles: 'שלח קבצים',
+      link: 'קישור',
+      recent: 'אחרונים',
+      visibleTo: 'גלוי ל:',
+      everyone: 'כולם',
+      trustedOnly: 'מוכרים בלבד',
+      off: 'כבוי',
+      incoming: 'בקבלת קבצים:',
+      autoAll: 'אשר אוטומטית הכל',
+      autoTrusted: 'אוטומטי למוכרים',
+      autoAsk: 'שאל תמיד',
+      downloads: 'הורדות',
+      dropVeil: 'שחרר קבצים לשליחה ב־Beam',
+      scanningBle: 'סורק מכשירי AirDrop…',
+      radioReady: (ch) => `AirDrop מוכן${ch ? ' · ערוץ ' + ch : ''}`,
+      radioLanReady: 'רשת מקומית ו־Turbo Wi-Fi מוכנים',
+      radioChWarn: (ch) => `ערוץ Wi-Fi ${ch} (מומלץ 44)`,
+      radioOffline: 'AirDrop ממתין לרדיו',
+      radioStarting: 'מפעיל AirDrop…',
+      selfOff: (n) => `${n} · קבלה כבויה`,
+      selfOn: (n) => `גלוי בתור "${n}"`,
+      filesReady: (n) => `${n} קבצים מוכנים לשליחה`,
+      clickDevice: '— לחץ על מכשיר לשליחה',
+      cancel: 'ביטול',
+      pickTargetHint: 'בחר את האייפון או המק שאליו תרצה לשלוח',
+      hintOff: 'מצב קבלה כבוי — עדיין ניתן לסרוק ולשלוח קבצים למכשירים קרובים',
+      hintEmpty: (n) => `המחשב גלוי ב־AirDrop בשם "${n}" · שלח ישר מהאייפון או לחץ על הרדאר לסריקה`,
+      hintPeers: 'לחץ על מכשיר לבחירת קבצים, גרור קבצים מעליו, או הדבק עם Ctrl+V',
+      emptyTitle: 'מוכן לקבל ולשלוח ב־AirDrop',
+      emptyDesc: (n) => `באייפון או במק, פתח שיתוף ← <strong>AirDrop</strong> ובחר <strong>${n}</strong>.<br/>כדי לשלוח מהמחשב, פתח את המסך של האייפון/מק או לחץ על סריקה.`,
+      scanNow: 'סרוק מכשירים כעת',
+      turboVideoBtn: 'העברת וידאו ב־Turbo QR',
+      waitingAccept: 'ממתין לאישור…',
+      incomingAsk: 'בקשה נכנסת…',
+      sentOk: 'נשלח ✓',
+      receivedOk: 'התקבל ✓',
+      declined: 'נדחה',
+      failed: 'נכשל',
+      trustTipOn: 'מכשיר מוכר (אישור אוטומטי)',
+      trustTipOff: 'סמן כמכשיר מוכר לאישור אוטומטי',
+      trustAdded: (n) => `${n} נוסף למכשירים מוכרים`,
+      trustRemoved: (n) => `${n} הוסר ממכשירים מוכרים`,
+      almostDone: 'כמעט הסתיים',
+      etaSecs: (s) => `כ־${s} שניות`,
+      fromPeer: (n) => `מאת <bdi>${n}</bdi>`,
+      toPeer: (n) => `אל <bdi>${n}</bdi>`,
+      savedDownloads: 'נשמר בהורדות ✓',
+      sentSuccess: 'נשלח בהצלחה ✓',
+      openBtn: 'פתח',
+      folderBtn: 'בתיקייה',
+      openLinkBtn: 'פתח קישור',
+      incomingBadge: 'AirDrop נכנס',
+      wantsToShare: (n, s) => `<span class="bidi-auto">${n}</span> רוצה לשתף ${s}`,
+      incomingSub: (m) => `${m} · יישמר בתיקיית ההורדות`,
+      alwaysAcceptFrom: (n) => `אשר אוטומטית תמיד מ־<strong class="bidi-auto">${n}</strong>`,
+      declineBtn: 'דחה',
+      acceptBtn: 'קבל ושמור',
+      qrBadge: '<bdi dir="ltr">Turbo Wi-Fi 6</bdi> · עד <bdi dir="ltr">100 MB/s</bdi>',
+      closeBtn: 'סגור',
+      qrTitle: 'העברה אולטרה־מהירה לקבצי וידאו כבדים',
+      qrSub: 'סרוק עם מצלמת האייפון (ללא אפליקציה) לשליחה או הורדה במהירות מלאה על הרשת הביתית',
+      stagedHeader: 'קבצים לשיתוף מהמחשב לאייפון:',
+      addFilesBtn: '+ הוסף קבצים',
+      noStaged: 'אין קבצים בתור — לחץ "+ הוסף קבצים" או גרור לכאן',
+      stagedAddedToast: 'נוסף להורדה ב־Turbo QR',
+      urlTitle: 'שלח קישור ב־AirDrop',
+      urlSub: 'הקישור ייפתח ישירות ב־Safari באייפון או במק',
+      urlNoPeers: 'לא נמצאו מכשירי AirDrop פתוחים כרגע — ודא שהאייפון דלוק.',
+      sendLinkBtn: 'שלח קישור',
+      renameTitle: 'שם המחשב ב־AirDrop',
+      renameSub: 'זה השם שיופיע באייפון ובמק כששולחים אליך קבצים',
+      saveBtn: 'שמור',
+      nameSaved: (n) => `השם עודכן ל־"${n}"`,
+      recentTitle: 'העברות אחרונות',
+      clearBtn: 'נקה',
+      noRecent: 'עדיין אין העברות אחרונות',
+      histFrom: (n) => `התקבל מ־<bdi>${n}</bdi>`,
+      histTo: (n) => `נשלח אל <bdi>${n}</bdi>`,
+      autoToast: (n) => `מקבל אוטומטית מ־${n}…`,
+      scanningToast: 'סורק מכשירי AirDrop קרובים…',
+    }
+  };
+
+  const QR = {
+    renderSvg(text, pxSize = 208) {
+      return (window.BeamQR && window.BeamQR.renderSvg) ? window.BeamQR.renderSvg(text, pxSize) : '';
+    }
+  };
+
+  function playChime(kind) {
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      const ctx = new Ctx();
+      const now = ctx.currentTime;
+      const notes = kind === 'complete' ? [587.33, 880.0, 1174.66] : [523.25, 783.99];
+      notes.forEach((freq, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now + idx * 0.055);
+        gain.gain.setValueAtTime(0.0001, now + idx * 0.055);
+        gain.gain.exponentialRampToValueAtTime(0.07, now + idx * 0.055 + 0.018);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.055 + 0.34);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + idx * 0.055);
+        osc.stop(now + idx * 0.055 + 0.36);
+      });
+    } catch (_) {}
+  }
+
+  function formatBytes(bytes) {
+    if (!bytes || bytes <= 0) return '0 B';
+    const units = ['B', 'KB', 'MB', 'GB'];
+    let i = 0, val = bytes;
+    while (val >= 1024 && i < units.length - 1) { val /= 1024; i++; }
+    return `${val.toFixed(i >= 2 ? 1 : 0)} ${units[i]}`;
+  }
+
+  function formatSpeed(bps) {
+    if (!bps || bps <= 0) return '';
+    return `${(bps / (1024 * 1024)).toFixed(1)} MB/s`;
+  }
+
+  function esc(str) {
+    const d = document.createElement('div');
+    d.textContent = str ?? '';
+    return d.innerHTML;
+  }
+
+  function deviceArtPath(kind) {
+    switch (kind) {
+      case 'iphone': return '/assets/devices/iphone.svg';
+      case 'ipad': return '/assets/devices/ipad.svg';
+      case 'macbook': return '/assets/devices/macbook.svg';
+      case 'mac': return '/assets/devices/mac.svg';
+      default: return '/assets/devices/pc-workstation.svg';
+    }
+  }
+
+  function deviceSvg(kind, cls = 'device-art') {
+    return `<img class="${cls}" src="${deviceArtPath(kind)}" alt="${esc(kind)}" />`;
+  }
+
+  function showToast(msg) {
+    const stack = document.getElementById('toastStack');
+    const el = document.createElement('div');
+    el.className = 'toast-pill';
+    el.textContent = msg;
+    stack.appendChild(el);
+    setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 200); }, 3200);
+  }
+
+  async function apiAction(payload) {
+    const res = await fetch('/api/action', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json();
+    if (!data.ok) {
+      showToast(data.error || 'Action failed');
+      throw new Error(data.error || 'Action failed');
+    }
+    return data;
+  }
+
+  let snap = null;
+  let queuedFiles = [];
+  let activeModal = null;
+  let drawerOpen = false;
+  let hoveredPeerId = null;
+  let browserPickMode = 'send';
+
+  function curLang() {
+    return (snap && snap.me && snap.me.language === 'he') ? 'he' : 'en';
+  }
+  function T() {
+    return I18N[curLang()];
+  }
+
+  function applyThemeAndLang(theme, lang) {
+    const root = document.documentElement;
+    const changed = root.getAttribute('data-theme') !== theme || root.lang !== lang;
+    if (!changed) return;
+    root.classList.add('no-transitions');
+    root.setAttribute('data-theme', theme === 'dark' ? 'dark' : 'light');
+    root.lang = lang;
+    root.dir = lang === 'he' ? 'rtl' : 'ltr';
+    const icon = document.getElementById('themeIcon');
+    if (theme === 'dark') {
+      icon.innerHTML = `<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>`;
+    } else {
+      icon.innerHTML = `<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>`;
+    }
+    void root.offsetHeight;
+    requestAnimationFrame(() => root.classList.remove('no-transitions'));
+  }
+
+  const hasGtkBridge = () => Boolean(window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.beam);
+
+  // Native GTK Shell bridge
+  window.beamReceiveNativeFiles = (paths, mode) => {
+    if (!Array.isArray(paths) || !paths.length) return;
+    if (activeModal === 'qr' || mode === 'stage') {
+      apiAction({ action: 'stage_files', paths }).then(() => showToast(T().stagedAddedToast));
+      return;
+    }
+    if (hoveredPeerId && snap && snap.peers.some(p => p.id === hoveredPeerId)) {
+      apiAction({ action: 'send', peer_id: hoveredPeerId, paths });
+      return;
+    }
+    if (snap && snap.peers.length === 1) {
+      apiAction({ action: 'send', peer_id: snap.peers[0].id, paths });
+      return;
+    }
+    queuedFiles = paths;
+    renderAll();
+    apiAction({ action: 'scan' }).catch(() => {});
+  };
+
+  // Cross-platform Browser / Windows Edge App-mode file upload bridge
+  async function uploadBrowserFiles(fileList, mode) {
+    const files = Array.from(fileList || []);
+    if (!files.length) return;
+    const targetPeer = (hoveredPeerId && snap?.peers.some(p => p.id === hoveredPeerId))
+      ? hoveredPeerId
+      : (snap?.peers.length === 1 ? snap.peers[0].id : '');
+    const actualMode = (activeModal === 'qr' || mode === 'stage' || !targetPeer) ? 'stage' : 'send';
+    for (const f of files) {
+      const qs = new URLSearchParams({ name: f.name, mode: actualMode, peer_id: targetPeer });
+      await fetch(`/api/browser-upload?${qs}`, { method: 'POST', body: f });
+    }
+    if (actualMode === 'stage') {
+      activeModal = 'qr';
+      renderModals();
+      showToast(T().stagedAddedToast);
+    }
+  }
+
+  document.getElementById('browserFilePicker').onchange = async (e) => {
+    await uploadBrowserFiles(e.target.files, browserPickMode);
+    e.target.value = '';
+  };
+
+  function pickLocalFiles(forStage = false) {
+    if (hasGtkBridge()) {
+      window.webkit.messageHandlers.beam.postMessage(JSON.stringify({
+        cmd: 'pick_files',
+        mode: forStage ? 'stage' : 'send',
+      }));
+    } else {
+      browserPickMode = forStage ? 'stage' : 'send';
+      document.getElementById('browserFilePicker').click();
+    }
+  }
+
+  function renderStaticChrome() {
+    const t = T();
+    document.getElementById('brandSub').textContent = t.brandSub;
+    document.getElementById('lblSendFiles').textContent = t.sendFiles;
+    document.getElementById('lblLink').textContent = t.link;
+    document.getElementById('lblRecent').textContent = t.recent;
+    document.getElementById('btnLang').textContent = curLang() === 'he' ? 'EN' : 'עב';
+    document.getElementById('lblVisibleTo').textContent = t.visibleTo;
+    document.getElementById('segEveryone').textContent = t.everyone;
+    document.getElementById('segContacts').textContent = t.trustedOnly;
+    document.getElementById('segOff').textContent = t.off;
+    document.getElementById('lblOnReceive').textContent = t.incoming;
+    document.getElementById('segAutoAll').textContent = t.autoAll;
+    document.getElementById('segAutoTrusted').textContent = t.autoTrusted;
+    document.getElementById('segAutoAsk').textContent = t.autoAsk;
+    document.getElementById('lblDownloads').textContent = t.downloads;
+    document.getElementById('dropVeil').textContent = t.dropVeil;
+  }
+
+  function renderAll() {
+    if (!snap) return;
+    applyThemeAndLang(snap.me.theme, curLang());
+    renderStaticChrome();
+    const t = T();
+
+    const dot = document.getElementById('radioDot');
+    const rText = document.getElementById('radioText');
+    dot.className = 'status-dot';
+    if (snap.radio.scanning_ble) {
+      dot.classList.add('scanning');
+      rText.textContent = t.scanningBle;
+    } else if (snap.radio.state === 'ready') {
+      dot.classList.add('ready');
+      rText.textContent = t.radioReady(snap.radio.wifi_channel);
+    } else if (snap.radio.state === 'lan_ready') {
+      dot.classList.add('ready');
+      rText.textContent = t.radioLanReady;
+    } else if (snap.radio.state === 'channel_warning') {
+      rText.textContent = t.radioChWarn(snap.radio.wifi_channel);
+    } else if (snap.radio.state === 'offline') {
+      dot.classList.add('offline');
+      rText.textContent = t.radioOffline;
+    } else {
+      rText.textContent = t.radioStarting;
+    }
+
+    const stage = document.getElementById('radarStage');
+    stage.classList.toggle('mode-off', snap.me.mode === 'Off');
+    document.getElementById('selfNameText').textContent =
+      snap.me.mode === 'Off' ? t.selfOff(snap.me.name) : t.selfOn(snap.me.name);
+
+    document.querySelectorAll('#segMode .seg-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.mode === snap.me.mode);
+    });
+    document.querySelectorAll('#segAuto .seg-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.auto === snap.me.auto_accept);
+    });
+
+    const histBadge = document.getElementById('histBadge');
+    if (snap.history.length > 0) {
+      histBadge.style.display = 'inline-flex';
+      histBadge.textContent = snap.history.length;
+    } else {
+      histBadge.style.display = 'none';
+    }
+
+    const qSlot = document.getElementById('queuedBannerSlot');
+    const hint = document.getElementById('stageHint');
+    if (queuedFiles.length > 0) {
+      const label = queuedFiles.length === 1
+        ? queuedFiles[0].split(/[\\/]/).pop()
+        : t.filesReady(queuedFiles.length);
+      qSlot.innerHTML = `
+        <div class="queued-banner">
+          <span class="bidi-auto">${esc(label)}</span>
+          <span>${esc(t.clickDevice)}</span>
+          <button class="queued-cancel" id="btnClearQueue">${esc(t.cancel)}</button>
+        </div>`;
+      document.getElementById('btnClearQueue').onclick = () => { queuedFiles = []; renderAll(); };
+      hint.textContent = t.pickTargetHint;
+    } else {
+      qSlot.innerHTML = '';
+      if (snap.me.mode === 'Off') hint.textContent = t.hintOff;
+      else if (snap.peers.length === 0) hint.textContent = t.hintEmpty(snap.me.name);
+      else hint.textContent = t.hintPeers;
+    }
+
+    renderPeers();
+    renderTransferIsland();
+    renderModals();
+    if (drawerOpen) renderDrawer();
+    else document.getElementById('drawerSlot').innerHTML = '';
+  }
+
+  function renderPeers() {
+    const arena = document.getElementById('peersArena');
+    const t = T();
+    if (!snap.peers.length) {
+      arena.innerHTML = `
+        <div class="empty-orbit">
+          <div class="empty-orbit-title">${esc(t.emptyTitle)}</div>
+          <div class="empty-orbit-desc">${t.emptyDesc(esc(snap.me.name))}</div>
+          <div style="display:flex;gap:8px;margin-top:4px;flex-wrap:wrap;justify-content:center">
+            <button class="btn btn-subtle" id="btnEmptyScan">${esc(t.scanNow)}</button>
+            <button class="btn" id="btnEmptyQr">${esc(t.turboVideoBtn)}</button>
+          </div>
+        </div>`;
+      document.getElementById('btnEmptyScan').onclick = () => {
+        apiAction({ action: 'scan' }).then(() => showToast(t.scanningToast));
+      };
+      document.getElementById('btnEmptyQr').onclick = () => { activeModal = 'qr'; renderModals(); };
+      return;
+    }
+
+    const circ = 2 * Math.PI * 41;
+    arena.innerHTML = snap.peers.map(p => {
+      const tx = snap.transfers.find(tr => tr.peer_id === p.id);
+      let pct = 0, ringHtml = '', statusText = p.model, statusCls = '';
+      if (tx) {
+        if (tx.status === 'asking') {
+          statusText = tx.direction === 'send' ? t.waitingAccept : t.incomingAsk;
+          statusCls = 'active';
+        } else if (tx.status === 'transferring') {
+          pct = tx.bytes_total > 0 ? Math.min(1, tx.bytes_done / tx.bytes_total) : 0.15;
+          const sp = formatSpeed(tx.speed_bps);
+          statusText = `${Math.round(pct * 100)}%${sp ? ' · ' + sp : ''}`;
+          statusCls = 'active tabular';
+          const offset = circ * (1 - pct);
+          ringHtml = `<svg class="progress-ring-svg" viewBox="0 0 90 90">
+            <circle class="progress-ring-track" cx="45" cy="45" r="41"/>
+            <circle class="progress-ring-bar" cx="45" cy="45" r="41" stroke-dasharray="${circ}" stroke-dashoffset="${offset}"/>
+          </svg>`;
+        } else if (tx.status === 'completed') {
+          statusText = tx.direction === 'send' ? t.sentOk : t.receivedOk;
+          statusCls = 'done';
+          ringHtml = `<svg class="progress-ring-svg" viewBox="0 0 90 90">
+            <circle class="progress-ring-bar done" cx="45" cy="45" r="41" stroke-dasharray="${circ}" stroke-dashoffset="0"/>
+          </svg>`;
+        } else if (tx.status === 'declined') {
+          statusText = t.declined;
+          statusCls = 'err';
+        } else if (tx.status === 'failed') {
+          statusText = t.failed;
+          statusCls = 'err';
+        }
+      }
+
+      return `
+        <div class="peer-card ${hoveredPeerId === p.id ? 'drop-target' : ''}" data-peer-id="${esc(p.id)}">
+          <button class="peer-trust-btn ${p.trusted ? 'trusted' : ''}" data-trust-id="${esc(p.id)}" data-trust-name="${esc(p.name)}" data-trusted="${p.trusted}" title="${esc(p.trusted ? t.trustTipOn : t.trustTipOff)}">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="${p.trusted ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          </button>
+          <div class="avatar-wrap">
+            ${ringHtml}
+            <div class="avatar-circle">${deviceSvg(p.device_kind)}</div>
+          </div>
+          <div class="peer-name bidi-auto">${esc(p.name)}</div>
+          <div class="peer-status ${statusCls} bidi-auto">${esc(statusText)}</div>
+        </div>`;
+    }).join('');
+
+    arena.querySelectorAll('.peer-trust-btn').forEach(btn => {
+      btn.onclick = (e) => {
+        e.stopPropagation();
+        const key = btn.dataset.trustId;
+        const name = btn.dataset.trustName;
+        const next = btn.dataset.trusted !== 'true';
+        apiAction({ action: 'toggle_trust', key, name, trusted: next })
+          .then(() => showToast(next ? t.trustAdded(name) : t.trustRemoved(name)));
+      };
+    });
+
+    arena.querySelectorAll('.peer-card').forEach(card => {
+      const pid = card.dataset.peerId;
+      card.onmouseenter = () => { hoveredPeerId = pid; };
+      card.onmouseleave = () => { if (hoveredPeerId === pid) hoveredPeerId = null; };
+      card.onclick = () => {
+        if (queuedFiles.length > 0) {
+          const toSend = [...queuedFiles];
+          queuedFiles = [];
+          apiAction({ action: 'send', peer_id: pid, paths: toSend });
+        } else {
+          hoveredPeerId = pid;
+          pickLocalFiles(false);
+        }
+      };
+    });
+  }
+
+  function renderTransferIsland() {
+    const slot = document.getElementById('transferIslandSlot');
+    const t = T();
+    const promptIds = new Set((snap.incoming || []).map(i => i.id));
+    const tx = (snap.transfers || []).find(tr => !promptIds.has(tr.id));
+    if (!tx) { slot.innerHTML = ''; return; }
+
+    const pct = tx.bytes_total > 0 ? Math.min(1, tx.bytes_done / tx.bytes_total) : (tx.status === 'completed' ? 1 : 0.08);
+    const speed = formatSpeed(tx.speed_bps);
+    let etaText = '';
+    if (tx.status === 'transferring' && tx.speed_bps > 0 && tx.bytes_total > tx.bytes_done) {
+      const secs = Math.ceil((tx.bytes_total - tx.bytes_done) / tx.speed_bps);
+      etaText = secs <= 1 ? t.almostDone : t.etaSecs(secs);
+    }
+
+    const dirWord = tx.direction === 'receive' ? t.fromPeer(esc(tx.peer_name)) : t.toPeer(esc(tx.peer_name));
+    let rightStatus = '';
+    if (tx.status === 'asking') rightStatus = t.waitingAccept;
+    else if (tx.status === 'transferring') rightStatus = speed || `${Math.round(pct * 100)}%`;
+    else if (tx.status === 'completed') rightStatus = tx.direction === 'receive' ? t.savedDownloads : t.sentSuccess;
+    else if (tx.status === 'declined') rightStatus = t.declined;
+    else rightStatus = tx.error || t.failed;
+
+    const thumbInner = tx.thumbnail
+      ? `<img src="${tx.thumbnail}" alt="" />`
+      : `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>`;
+
+    let actionsHtml = '';
+    if (tx.status === 'completed' && tx.direction === 'receive') {
+      if (tx.saved_paths && tx.saved_paths.length > 0) {
+        const firstPath = tx.saved_paths[0];
+        actionsHtml = `
+          <div class="island-actions">
+            <button class="btn btn-primary" style="height:30px;padding:0 11px;font-size:12px" data-open-path="${esc(firstPath)}">${esc(t.openBtn)}</button>
+            <button class="btn" style="height:30px;padding:0 10px;font-size:12px" data-reveal-path="${esc(firstPath)}">${esc(t.folderBtn)}</button>
+          </div>`;
+      } else if (tx.urls && tx.urls.length > 0) {
+        actionsHtml = `
+          <div class="island-actions">
+            <button class="btn btn-primary" style="height:30px;padding:0 11px;font-size:12px" data-open-path="${esc(tx.urls[0])}">${esc(t.openLinkBtn)}</button>
+          </div>`;
+      }
+    }
+
+    slot.innerHTML = `
+      <div class="transfer-island">
+        <div class="island-thumb">${thumbInner}</div>
+        <div class="island-body">
+          <div class="island-top">
+            <div class="island-title bidi-auto">${esc(tx.current_file || tx.summary)}</div>
+            <div class="island-speed tabular ${tx.status === 'completed' ? 'done' : ''}" dir="ltr">${esc(rightStatus)}</div>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill ${tx.status === 'completed' ? 'done' : ''}" style="transform:scaleX(${pct.toFixed(4)})"></div>
+          </div>
+          <div class="island-meta tabular">
+            <span>${dirWord}</span>
+            <span><bdi dir="ltr">${tx.bytes_total > 0 ? `${formatBytes(tx.bytes_done)} / ${formatBytes(tx.bytes_total)}` : ''}</bdi>${etaText ? ` · ${esc(etaText)}` : ''}</span>
+          </div>
+        </div>
+        ${actionsHtml}
+      </div>`;
+
+    slot.querySelectorAll('[data-open-path]').forEach(b => {
+      b.onclick = () => apiAction({ action: 'open_path', path: b.dataset.openPath });
+    });
+    slot.querySelectorAll('[data-reveal-path]').forEach(b => {
+      b.onclick = () => apiAction({ action: 'reveal_path', path: b.dataset.revealPath });
+    });
+  }
+
+  let shownPromptId = null;
+  function renderModals() {
+    const slot = document.getElementById('modalSlot');
+    const t = T();
+
+    if (snap && snap.incoming && snap.incoming.length > 0) {
+      const inc = snap.incoming[0];
+      if (shownPromptId === inc.id && document.getElementById('incomingSheetCard')) return;
+      shownPromptId = inc.id;
+      const previewHtml = inc.thumbnail
+        ? `<img src="${inc.thumbnail}" alt="Preview" />`
+        : `<div class="offer-preview-fallback">${deviceSvg(inc.device_kind)}<span style="font-size:12.5px;font-weight:600">${esc(inc.summary)}</span></div>`;
+
+      const rowsHtml = inc.urls && inc.urls.length
+        ? inc.urls.map(u => `<div class="offer-file-row"><span class="offer-file-name bidi-auto">${esc(u)}</span></div>`).join('')
+        : (inc.files || []).map(f => `
+            <div class="offer-file-row">
+              <span class="offer-file-name bidi-auto">${esc(f.name)}</span>
+              <span class="offer-file-size tabular" dir="ltr">${f.size ? formatBytes(f.size) : ''}</span>
+            </div>`).join('');
+
+      slot.innerHTML = `
+        <div class="scrim">
+          <div class="glass-sheet" id="incomingSheetCard">
+            <div class="offer-header">
+              <span class="offer-badge">${esc(t.incomingBadge)}</span>
+              <span class="offer-timer tabular" dir="ltr">${inc.total_bytes > 0 ? formatBytes(inc.total_bytes) : ''}</span>
+            </div>
+            <div class="offer-preview-box">${previewHtml}</div>
+            <div class="offer-title">${t.wantsToShare(esc(inc.sender_name), esc(inc.summary))}</div>
+            <div class="offer-sub">${esc(t.incomingSub(inc.sender_model))}</div>
+            <div class="offer-files-list">${rowsHtml}</div>
+            <label class="trust-check-row">
+              <input type="checkbox" id="chkTrustSender" checked />
+              <span>${t.alwaysAcceptFrom(esc(inc.sender_name))}</span>
+            </label>
+            <div class="sheet-actions">
+              <button class="btn" id="btnDeclineOffer">${esc(t.declineBtn)}</button>
+              <button class="btn btn-primary" id="btnAcceptOffer">${esc(t.acceptBtn)}</button>
+            </div>
+          </div>
+        </div>`;
+
+      document.getElementById('btnDeclineOffer').onclick = () => {
+        shownPromptId = null;
+        apiAction({ action: 'answer_incoming', id: inc.id, accept: false, trust_sender: false });
+      };
+      document.getElementById('btnAcceptOffer').onclick = () => {
+        const trust = document.getElementById('chkTrustSender').checked;
+        shownPromptId = null;
+        apiAction({ action: 'answer_incoming', id: inc.id, accept: true, trust_sender: trust });
+      };
+      return;
+    }
+    shownPromptId = null;
+
+    if (activeModal === 'qr' && snap) {
+      const existingCard = document.getElementById('qrModalCard');
+      if (existingCard && existingCard.dataset.lang === curLang()) {
+        if (existingCard.dataset.url !== snap.me.turbo_url) {
+          existingCard.dataset.url = snap.me.turbo_url;
+          const qf = existingCard.querySelector('.qr-frame');
+          if (qf) qf.innerHTML = QR.renderSvg(snap.me.turbo_url, 208);
+          const ut = existingCard.querySelector('.qr-url-label');
+          if (ut) ut.textContent = snap.me.turbo_url;
+        }
+        const listEl = document.getElementById('qrStagedList');
+        if (listEl) listEl.innerHTML = renderStagedRows();
+        bindStagedRemove();
+        return;
+      }
+      const qrSvg = QR.renderSvg(snap.me.turbo_url, 208);
+      slot.innerHTML = `
+        <div class="scrim" id="modalScrim">
+          <div class="glass-sheet" id="qrModalCard" data-url="${esc(snap.me.turbo_url)}" data-lang="${curLang()}">
+            <div class="offer-header">
+              <span class="offer-badge">${t.qrBadge}</span>
+              <button class="btn" style="height:28px;padding:0 10px" id="btnCloseModal">${esc(t.closeBtn)}</button>
+            </div>
+            <div class="offer-title" style="text-align:center">${esc(t.qrTitle)}</div>
+            <div class="offer-sub" style="text-align:center">${esc(t.qrSub)}</div>
+            <div class="qr-frame">${qrSvg}</div>
+            <div style="text-align:center;font-size:11.5px;color:var(--beam-ink-tertiary)" class="qr-url-label tabular" dir="ltr">${esc(snap.me.turbo_url)}</div>
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <div style="display:flex;align-items:center;justify-content:space-between">
+                <span style="font-size:12.5px;font-weight:650">${esc(t.stagedHeader)}</span>
+                <button class="btn btn-subtle" style="height:28px;font-size:12px" id="btnAddStaged">${esc(t.addFilesBtn)}</button>
+              </div>
+              <div class="offer-files-list" id="qrStagedList">${renderStagedRows()}</div>
+            </div>
+          </div>
+        </div>`;
+      document.getElementById('btnCloseModal').onclick = () => { activeModal = null; renderModals(); };
+      document.getElementById('modalScrim').onclick = (e) => { if (e.target.id === 'modalScrim') { activeModal = null; renderModals(); } };
+      document.getElementById('btnAddStaged').onclick = () => pickLocalFiles(true);
+      bindStagedRemove();
+      return;
+    }
+
+    if (activeModal === 'url' && snap) {
+      if (document.getElementById('urlModalCard')) return;
+      const peerOpts = snap.peers.map(p => `<option value="${esc(p.id)}">${esc(p.name)} (${esc(p.model)})</option>`).join('');
+      slot.innerHTML = `
+        <div class="scrim" id="modalScrim">
+          <div class="glass-sheet" id="urlModalCard">
+            <div class="offer-title">${esc(t.urlTitle)}</div>
+            <div class="offer-sub">${esc(t.urlSub)}</div>
+            <input class="text-input" id="inpUrl" type="url" placeholder="https://..." dir="ltr" />
+            ${snap.peers.length > 0
+              ? `<select class="text-input" id="selUrlPeer">${peerOpts}</select>`
+              : `<div style="font-size:12.5px;color:var(--beam-amber)">${esc(t.urlNoPeers)}</div>`}
+            <div class="sheet-actions">
+              <button class="btn" id="btnCloseModal">${esc(t.cancel)}</button>
+              <button class="btn btn-primary" id="btnConfirmUrl" ${snap.peers.length === 0 ? 'disabled' : ''}>${esc(t.sendLinkBtn)}</button>
+            </div>
+          </div>
+        </div>`;
+      const inp = document.getElementById('inpUrl');
+      setTimeout(() => inp && inp.focus(), 30);
+      document.getElementById('btnCloseModal').onclick = () => { activeModal = null; renderModals(); };
+      document.getElementById('modalScrim').onclick = (e) => { if (e.target.id === 'modalScrim') { activeModal = null; renderModals(); } };
+      document.getElementById('btnConfirmUrl').onclick = () => {
+        const u = inp.value.trim();
+        const pid = document.getElementById('selUrlPeer')?.value;
+        if (!u || !pid) return;
+        const normalized = /^https?:\/\//i.test(u) ? u : `https://${u}`;
+        activeModal = null;
+        renderModals();
+        apiAction({ action: 'send', peer_id: pid, urls: [normalized] });
+      };
+      return;
+    }
+
+    if (activeModal === 'rename' && snap) {
+      if (document.getElementById('renameModalCard')) return;
+      slot.innerHTML = `
+        <div class="scrim" id="modalScrim">
+          <div class="glass-sheet" id="renameModalCard">
+            <div class="offer-title">${esc(t.renameTitle)}</div>
+            <div class="offer-sub">${esc(t.renameSub)}</div>
+            <input class="text-input bidi-auto" id="inpDeviceName" type="text" value="${esc(snap.me.name)}" />
+            <div class="sheet-actions">
+              <button class="btn" id="btnCloseModal">${esc(t.cancel)}</button>
+              <button class="btn btn-primary" id="btnSaveName">${esc(t.saveBtn)}</button>
+            </div>
+          </div>
+        </div>`;
+      const inp = document.getElementById('inpDeviceName');
+      setTimeout(() => { inp.focus(); inp.select(); }, 30);
+      document.getElementById('btnCloseModal').onclick = () => { activeModal = null; renderModals(); };
+      document.getElementById('modalScrim').onclick = (e) => { if (e.target.id === 'modalScrim') { activeModal = null; renderModals(); } };
+      document.getElementById('btnSaveName').onclick = () => {
+        const name = inp.value.trim();
+        if (!name) return;
+        activeModal = null;
+        renderModals();
+        apiAction({ action: 'set_settings', name }).then(() => showToast(t.nameSaved(name)));
+      };
+      return;
+    }
+
+    slot.innerHTML = '';
+  }
+
+  function renderStagedRows() {
+    const t = T();
+    if (!snap || !snap.staged || !snap.staged.length) {
+      return `<div style="font-size:12px;color:var(--beam-ink-tertiary);text-align:center;padding:8px">${esc(t.noStaged)}</div>`;
+    }
+    return snap.staged.map(f => `
+      <div class="offer-file-row">
+        <span class="offer-file-name bidi-auto">${esc(f.name)}</span>
+        <span style="display:flex;align-items:center;gap:6px">
+          <span class="offer-file-size tabular" dir="ltr">${formatBytes(f.size)}</span>
+          <button class="btn" style="height:22px;padding:0 7px;font-size:11px" data-rm-staged="${esc(f.id)}">✕</button>
+        </span>
+      </div>`).join('');
+  }
+
+  function bindStagedRemove() {
+    document.querySelectorAll('[data-rm-staged]').forEach(b => {
+      b.onclick = () => apiAction({ action: 'remove_staged', id: b.dataset.rmStaged });
+    });
+  }
+
+  function renderDrawer() {
+    const slot = document.getElementById('drawerSlot');
+    const t = T();
+    const items = (snap && snap.history) || [];
+    const listHtml = items.length === 0
+      ? `<div style="text-align:center;color:var(--beam-ink-tertiary);font-size:13px;margin-top:40px">${esc(t.noRecent)}</div>`
+      : items.map(h => {
+          const thumbHtml = h.thumbnail ? `<img src="${h.thumbnail}" alt="" />` : deviceSvg(h.device_kind);
+          const dirHtml = h.direction === 'receive' ? t.histFrom(esc(h.peer_name)) : t.histTo(esc(h.peer_name));
+          const sizeHtml = h.total_bytes ? ` · <bdi dir="ltr">${formatBytes(h.total_bytes)}</bdi>` : '';
+          const target = (h.paths && h.paths[0]) || (h.urls && h.urls[0]) || '';
+          const isFile = h.paths && h.paths.length > 0;
+          return `
+            <div class="hist-card">
+              <div class="hist-thumb">${thumbHtml}</div>
+              <div class="hist-info">
+                <div class="hist-name bidi-auto">${esc(h.summary)}</div>
+                <div class="hist-meta tabular">${dirHtml}${sizeHtml}</div>
+              </div>
+              <div class="hist-btns">
+                ${target ? `<button class="btn" style="height:28px;padding:0 9px;font-size:11.5px" data-open-path="${esc(target)}">${esc(t.openBtn)}</button>` : ''}
+                ${isFile ? `<button class="btn" style="height:28px;padding:0 8px;font-size:11.5px" data-reveal-path="${esc(target)}">📁</button>` : ''}
+              </div>
+            </div>`;
+        }).join('');
+
+    slot.innerHTML = `
+      <div class="drawer-scrim" id="drawerScrim">
+        <aside class="history-drawer">
+          <div class="drawer-head">
+            <span class="drawer-title">${esc(t.recentTitle)}</span>
+            <div style="display:flex;gap:6px">
+              ${items.length ? `<button class="btn" style="height:28px;padding:0 10px;font-size:11.5px" id="btnClearHist">${esc(t.clearBtn)}</button>` : ''}
+              <button class="btn" style="height:28px;padding:0 10px;font-size:11.5px" id="btnCloseDrawer">${esc(t.closeBtn)}</button>
+            </div>
+          </div>
+          <div class="drawer-list">${listHtml}</div>
+        </aside>
+      </div>`;
+
+    document.getElementById('btnCloseDrawer').onclick = () => { drawerOpen = false; slot.innerHTML = ''; };
+    document.getElementById('drawerScrim').onclick = (e) => { if (e.target.id === 'drawerScrim') { drawerOpen = false; slot.innerHTML = ''; } };
+    const clr = document.getElementById('btnClearHist');
+    if (clr) clr.onclick = () => apiAction({ action: 'clear_history' });
+
+    slot.querySelectorAll('[data-open-path]').forEach(b => {
+      b.onclick = () => apiAction({ action: 'open_path', path: b.dataset.openPath });
+    });
+    slot.querySelectorAll('[data-reveal-path]').forEach(b => {
+      b.onclick = () => apiAction({ action: 'reveal_path', path: b.dataset.revealPath });
+    });
+  }
+
+  document.getElementById('radioPill').onclick = () => apiAction({ action: 'scan' }).then(() => showToast(T().scanningToast));
+  document.getElementById('selfOrb').onclick = () => apiAction({ action: 'scan' }).then(() => showToast(T().scanningToast));
+  document.getElementById('selfNameBtn').onclick = () => { activeModal = 'rename'; renderModals(); };
+  document.getElementById('btnPickFiles').onclick = () => pickLocalFiles(false);
+  document.getElementById('btnSendUrl').onclick = () => { activeModal = 'url'; renderModals(); };
+  document.getElementById('btnTurboQr').onclick = () => { activeModal = 'qr'; renderModals(); };
+  document.getElementById('btnHistory').onclick = () => { drawerOpen = !drawerOpen; renderAll(); };
+  document.getElementById('btnOpenDownloads').onclick = () => apiAction({ action: 'open_downloads' });
+  document.getElementById('btnLang').onclick = () => {
+    const next = curLang() === 'he' ? 'en' : 'he';
+    apiAction({ action: 'set_settings', language: next });
+  };
+  document.getElementById('btnTheme').onclick = () => {
+    if (!snap) return;
+    const next = snap.me.theme === 'dark' ? 'light' : 'dark';
+    apiAction({ action: 'set_settings', theme: next });
+  };
+
+  document.querySelectorAll('#segMode .seg-btn').forEach(btn => {
+    btn.onclick = () => apiAction({ action: 'set_settings', mode: btn.dataset.mode });
+  });
+  document.querySelectorAll('#segAuto .seg-btn').forEach(btn => {
+    btn.onclick = () => apiAction({ action: 'set_settings', auto_accept: btn.dataset.auto });
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      if (snap && snap.incoming && snap.incoming.length > 0) {
+        apiAction({ action: 'answer_incoming', id: snap.incoming[0].id, accept: false });
+      } else if (activeModal) { activeModal = null; renderModals(); }
+      else if (drawerOpen) { drawerOpen = false; renderAll(); }
+      else if (queuedFiles.length) { queuedFiles = []; renderAll(); }
+    } else if (e.key === 'Enter' && snap && snap.incoming && snap.incoming.length > 0) {
+      const inc = snap.incoming[0];
+      const trust = document.getElementById('chkTrustSender')?.checked ?? true;
+      apiAction({ action: 'answer_incoming', id: inc.id, accept: true, trust_sender: trust });
+    } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'v') {
+      if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+      if (hasGtkBridge()) {
+        window.webkit.messageHandlers.beam.postMessage(JSON.stringify({ cmd: 'paste_clipboard' }));
+      }
+    }
+  });
+
+  let dragDepth = 0;
+  window.addEventListener('dragenter', (e) => { e.preventDefault(); dragDepth++; document.getElementById('dropVeil').style.display = 'flex'; });
+  window.addEventListener('dragover', (e) => { e.preventDefault(); });
+  window.addEventListener('dragleave', () => { dragDepth = Math.max(0, dragDepth - 1); if (!dragDepth) document.getElementById('dropVeil').style.display = 'none'; });
+  window.addEventListener('drop', async (e) => {
+    e.preventDefault();
+    dragDepth = 0;
+    document.getElementById('dropVeil').style.display = 'none';
+    if (!hasGtkBridge() && e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
+      await uploadBrowserFiles(e.dataTransfer.files, activeModal === 'qr' ? 'stage' : 'send');
+    }
+  });
+
+  function connectSse() {
+    const es = new EventSource('/api/events');
+    es.onmessage = (ev) => {
+      try {
+        const msg = JSON.parse(ev.data);
+        if (msg.type === 'state') {
+          snap = msg.data;
+          renderAll();
+        } else if (msg.type === 'incoming_prompt') {
+          playChime('prompt');
+        } else if (msg.type === 'incoming_auto_accepted') {
+          playChime('prompt');
+          showToast(T().autoToast(msg.data.sender_name));
+        } else if (msg.type === 'transfer_completed') {
+          playChime('complete');
+        }
+      } catch (_) {}
+    };
+    es.onerror = () => {
+      es.close();
+      setTimeout(connectSse, 1200);
+    };
+  }
+  connectSse();
+})();
+</script>
+</body>
+</html>

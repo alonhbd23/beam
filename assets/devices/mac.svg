@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <filter id="imShadow" x="-16%" y="-12%" width="132%" height="136%">
+      <feDropShadow dx="0" dy="8" stdDeviation="8" flood-color="#0F172A" flood-opacity="0.22"/>
+    </filter>
+    <linearGradient id="imChin" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#E2E8F0"/>
+      <stop offset="100%" stop-color="#CBD5E1"/>
+    </linearGradient>
+    <linearGradient id="imStand" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#94A3B8"/>
+      <stop offset="65%" stop-color="#E2E8F0"/>
+      <stop offset="100%" stop-color="#94A3B8"/>
+    </linearGradient>
+    <linearGradient id="imWall" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1E3A8A"/>
+      <stop offset="50%" stop-color="#0EA5E9"/>
+      <stop offset="100%" stop-color="#F43F5E"/>
+    </linearGradient>
+  </defs>
+  <g filter="url(#imShadow)">
+    <path d="M 111,168 L 145,168 L 151,199 L 105,199 Z" fill="url(#imStand)"/>
+    <rect x="92" y="197" width="72" height="4.5" rx="2.2" fill="#CBD5E1"/>
+    <rect x="34" y="48" width="188" height="124" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2"/>
+    <rect x="40" y="54" width="176" height="98" rx="4" fill="url(#imWall)"/>
+    <path d="M 40,152 L 216,152 L 216,162 C 216,167.5 211.5,172 206,172 L 50,172 C 44.5,172 40,167.5 40,162 Z" fill="url(#imChin)"/>
+  </g>
+</svg>

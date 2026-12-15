@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <filter id="mbShadow" x="-15%" y="-10%" width="130%" height="135%">
+      <feDropShadow dx="0" dy="8" stdDeviation="8" flood-color="#0F172A" flood-opacity="0.22"/>
+    </filter>
+    <linearGradient id="mbRim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#E2E8F0"/>
+      <stop offset="50%" stop-color="#94A3B8"/>
+      <stop offset="100%" stop-color="#64748B"/>
+    </linearGradient>
+    <linearGradient id="mbWall" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0B1D51"/>
+      <stop offset="28%" stop-color="#0066FF"/>
+      <stop offset="58%" stop-color="#38BDF8"/>
+      <stop offset="82%" stop-color="#FB7185"/>
+      <stop offset="100%" stop-color="#F59E0B"/>
+    </linearGradient>
+    <radialGradient id="mbGlow1" cx="28%" cy="78%" r="62%">
+      <stop offset="0%" stop-color="#60A5FA" stop-opacity="0.95"/>
+      <stop offset="55%" stop-color="#2563EB" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#0F172A" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="mbGlow2" cx="82%" cy="26%" r="55%">
+      <stop offset="0%" stop-color="#FDE047" stop-opacity="0.82"/>
+      <stop offset="45%" stop-color="#F43F5E" stop-opacity="0.52"/>
+      <stop offset="100%" stop-color="#1E1B4B" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="mbGlassSheen" x1="0" y1="0" x2="0.65" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.24"/>
+      <stop offset="42%" stop-color="#FFFFFF" stop-opacity="0.06"/>
+      <stop offset="43%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="mbDeck" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#94A3B8"/>
+      <stop offset="8%" stop-color="#E2E8F0"/>
+      <stop offset="50%" stop-color="#F8FAFC"/>
+      <stop offset="92%" stop-color="#E2E8F0"/>
+      <stop offset="100%" stop-color="#94A3B8"/>
+    </linearGradient>
+    <linearGradient id="mbDeckBottom" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#CBD5E1"/>
+      <stop offset="100%" stop-color="#64748B"/>
+    </linearGradient>
+    <linearGradient id="mbScoop" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#64748B"/>
+      <stop offset="50%" stop-color="#94A3B8"/>
+      <stop offset="100%" stop-color="#64748B"/>
+    </linearGradient>
+  </defs>
+
+  <g filter="url(#mbShadow)">
+    <!-- Outer Aluminum Lid Rim -->
+    <rect x="33" y="54" width="190" height="126" rx="10.5" fill="url(#mbRim)"/>
+    <!-- Black Glass Display Assembly -->
+    <rect x="35" y="56" width="186" height="123" rx="9" fill="#0B0E14"/>
+
+    <!-- Active Retina Screen -->
+    <g>
+      <clipPath id="mbScreenClip">
+        <rect x="40" y="61" width="176" height="111" rx="4.5"/>
+      </clipPath>
+      <g clip-path="url(#mbScreenClip)">
+        <rect x="40" y="61" width="176" height="111" fill="url(#mbWall)"/>
+        <rect x="40" y="61" width="176" height="111" fill="url(#mbGlow1)"/>
+        <rect x="40" y="61" width="176" height="111" fill="url(#mbGlow2)"/>
+        <!-- Flowing Sequoia wave ribbon -->
+        <path d="M 36,142 C 82,114 134,158 220,108 L 220,176 L 36,176 Z" fill="#0A1938" fill-opacity="0.36"/>
+        <path d="M 36,152 C 94,126 150,164 220,124 L 220,176 L 36,176 Z" fill="#38BDF8" fill-opacity="0.28"/>
+        <!-- macOS Translucent Menu Bar & Dock -->
+        <rect x="40" y="61" width="176" height="6" fill="#FFFFFF" fill-opacity="0.22"/>
+        <rect x="86" y="162" width="84" height="6.5" rx="3.2" fill="#FFFFFF" fill-opacity="0.38"/>
+        <!-- Diagonal Glass Reflection -->
+        <rect x="40" y="61" width="176" height="111" fill="url(#mbGlassSheen)"/>
+      </g>
+    </g>
+
+    <!-- Camera Notch -->
+    <path d="M 113,60.5 L 143,60.5 L 141.5,65.5 C 141.2,66.5 140.3,67 139.2,67 L 116.8,67 C 115.7,67 114.8,66.5 114.5,65.5 Z" fill="#0B0E14"/>
+    <circle cx="128" cy="63.6" r="1.3" fill="#1E293B"/>
+    <circle cx="128" cy="63.6" r="0.55" fill="#38BDF8" fill-opacity="0.7"/>
+
+    <!-- Hinge Seam -->
+    <rect x="42" y="177" width="172" height="2.2" fill="#1E293B"/>
+
+    <!-- Machined Aluminum Unibody Base -->
+    <rect x="16" y="179" width="224" height="8.5" rx="2.2" fill="url(#mbDeck)"/>
+    <path d="M 17,186.5 L 239,186.5 L 231,192.5 C 228.5,194.2 225,195 220,195 L 36,195 C 31,195 27.5,194.2 25,192.5 Z" fill="url(#mbDeckBottom)"/>
+    <!-- Center Thumb Scoop -->
+    <path d="M 109,179 L 147,179 L 145,183.2 C 144.4,184.4 143,185 141,185 L 115,185 C 113,185 111.6,184.4 111,183.2 Z" fill="url(#mbScoop)"/>
+  </g>
+</svg>

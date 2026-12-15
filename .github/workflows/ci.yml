@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    name: Build (Linux x86_64)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Build beam-engine (Linux)
+        run: cargo build --release -p beam-engine
+      - name: Package Linux bundle
+        run: |
+          mkdir -p dist/beam-linux-x86_64
+          cp target/release/beam-engine dist/beam-linux-x86_64/
+          cp beam-app.py LICENSE README.md THIRD_PARTY_NOTICES.md dist/beam-linux-x86_64/
+          cp -r ui assets scripts dist/beam-linux-x86_64/
+          tar -C dist -czf beam-linux-x86_64.tar.gz beam-linux-x86_64
+      - uses: actions/upload-artifact@v4
+        with:
+          name: beam-linux-x86_64
+          path: beam-linux-x86_64.tar.gz
+
+  windows:
+    name: Build (Windows x86_64)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Build beam-engine (Windows)
+        run: cargo build --release -p beam-engine
+      - name: Package Windows bundle
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist/beam-windows-x86_64 | Out-Null
+          Copy-Item target/release/beam-engine.exe dist/beam-windows-x86_64/
+          Copy-Item LICENSE, README.md, THIRD_PARTY_NOTICES.md dist/beam-windows-x86_64/
+          Copy-Item -Recurse ui, assets, scripts dist/beam-windows-x86_64/
+          Compress-Archive -Path dist/beam-windows-x86_64/* -DestinationPath beam-windows-x86_64.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: beam-windows-x86_64
+          path: beam-windows-x86_64.zip

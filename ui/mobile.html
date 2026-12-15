@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="theme-color" content="#F2F5FA" />
+<title>Beam Turbo</title>
+<style>
+  :root {
+    --bg: #F2F5FA;
+    --card: rgba(255, 255, 255, 0.88);
+    --rim: rgba(15, 23, 42, 0.08);
+    --ink: #0F172A;
+    --sub: #64748B;
+    --blue: #007AFF;
+    --green: #28CD41;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0B0E14;
+      --card: rgba(26, 33, 47, 0.88);
+      --rim: rgba(255, 255, 255, 0.10);
+      --ink: #F8FAFC;
+      --sub: #94A3B8;
+      --blue: #0A84FF;
+      --green: #30D158;
+    }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    padding: calc(env(safe-area-inset-top, 16px) + 14px) 18px calc(env(safe-area-inset-bottom, 20px) + 20px);
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .top-row { display: flex; justify-content: flex-end; }
+  .lang-btn {
+    border: 1px solid var(--rim);
+    background: var(--card);
+    color: var(--ink);
+    border-radius: 999px;
+    padding: 5px 12px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .hero {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 8px;
+    padding: 4px 0;
+  }
+  .hero img { width: 58px; height: 58px; border-radius: 14px; }
+  .hero h1 { margin: 0; font-size: 22px; font-weight: 750; letter-spacing: -0.02em; }
+  .hero p { margin: 0; font-size: 13.5px; color: var(--sub); }
+  .card {
+    background: var(--card);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    border: 1px solid var(--rim);
+    border-radius: 22px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    box-shadow: 0 10px 28px -8px rgba(0,0,0,0.08);
+  }
+  .send-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    height: 54px;
+    border-radius: 16px;
+    border: none;
+    background: var(--blue);
+    color: #FFF;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 8px 20px -4px rgba(0, 122, 255, 0.38);
+    transition: transform 130ms ease-out;
+  }
+  .send-btn:active { transform: scale(0.96); }
+  .prog-wrap { display: none; flex-direction: column; gap: 8px; }
+  .bar-bg { height: 8px; border-radius: 999px; background: rgba(128,128,128,0.16); overflow: hidden; }
+  .bar-fill { height: 100%; width: 0%; background: var(--blue); border-radius: 999px; transition: width 90ms linear; }
+  .meta { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--sub); font-variant-numeric: tabular-nums; }
+  .file-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: rgba(128,128,128,0.08);
+    text-decoration: none;
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 600;
+    gap: 10px;
+  }
+  .file-row:active { transform: scale(0.98); }
+  .dl-pill {
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: var(--blue);
+    color: #FFF;
+    font-size: 12px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+</style>
+</head>
+<body>
+  <div class="top-row">
+    <button class="lang-btn" id="btnLang">עב / EN</button>
+  </div>
+  <div class="hero">
+    <img src="/assets/beam.svg" alt="Beam" />
+    <h1 id="pcTitle">Beam Turbo</h1>
+    <p id="subTitle">Full-speed Wi-Fi 6 direct transfer</p>
+  </div>
+
+  <div class="card">
+    <input type="file" id="fileInput" multiple style="display:none" />
+    <button class="send-btn" id="btnPick">Choose Photos, Videos or Files</button>
+    <div class="prog-wrap" id="progWrap">
+      <div id="curName" style="font-size:13.5px;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></div>
+      <div class="bar-bg"><div class="bar-fill" id="barFill"></div></div>
+      <div class="meta"><span id="progStatus">Sending…</span><span id="progPct">0%</span></div>
+    </div>
+  </div>
+
+  <div class="card" id="stagedCard" style="display:none">
+    <div style="font-size:14px;font-weight:700" id="stagedTitle">Ready to download from computer:</div>
+    <div id="stagedList" style="display:flex;flex-direction:column;gap:8px"></div>
+  </div>
+
+<script>
+(() => {
+  const STR = {
+    en: {
+      sub: 'Full-speed Wi-Fi 6 direct transfer',
+      pick: 'Choose Photos, Videos or Files',
+      sending: 'Sending…',
+      done: 'Saved to computer Downloads ✓',
+      staged: 'Ready to download from computer:',
+      dl: 'Download',
+    },
+    he: {
+      sub: 'העברה ישירה במהירות Wi-Fi 6 מלאה',
+      pick: 'בחר תמונות, סרטונים או קבצים לשליחה',
+      sending: 'שולח…',
+      done: 'נשמר בתיקיית ההורדות במחשב ✓',
+      staged: 'מוכנים להורדה מהמחשב לטלפון:',
+      dl: 'הורד',
+    }
+  };
+  let lang = (navigator.language || '').toLowerCase().startsWith('he') ? 'he' : 'en';
+  function applyLang() {
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === 'he' ? 'rtl' : 'ltr';
+    const t = STR[lang];
+    document.getElementById('subTitle').textContent = t.sub;
+    document.getElementById('btnPick').textContent = t.pick;
+    document.getElementById('stagedTitle').textContent = t.staged;
+    document.getElementById('btnLang').textContent = lang === 'he' ? 'EN' : 'עב';
+  }
+  document.getElementById('btnLang').onclick = () => { lang = lang === 'he' ? 'en' : 'he'; applyLang(); pollStaged(); };
+  applyLang();
+
+  const basePath = location.pathname.replace(/\/$/, '');
+  const input = document.getElementById('fileInput');
+  document.getElementById('btnPick').onclick = () => input.click();
+
+  function fmt(b) {
+    if (!b) return '0 B';
+    const u = ['B','KB','MB','GB']; let i = 0;
+    while (b >= 1024 && i < 3) { b /= 1024; i++; }
+    return `${b.toFixed(i >= 2 ? 1 : 0)} ${u[i]}`;
+  }
+
+  input.onchange = async () => {
+    const files = Array.from(input.files || []);
+    if (!files.length) return;
+    const wrap = document.getElementById('progWrap');
+    const bar = document.getElementById('barFill');
+    const st = document.getElementById('progStatus');
+    const pctEl = document.getElementById('progPct');
+    const cur = document.getElementById('curName');
+    wrap.style.display = 'flex';
+    bar.style.background = 'var(--blue)';
+
+    for (let idx = 0; idx < files.length; idx++) {
+      const f = files[idx];
+      cur.textContent = `(${idx + 1}/${files.length}) ${f.name}`;
+      const t0 = performance.now();
+      await new Promise((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        xhr.open('POST', `${basePath}/upload?name=${encodeURIComponent(f.name)}&sender=${encodeURIComponent('iPhone · Turbo Wi-Fi')}`);
+        xhr.upload.onprogress = (e) => {
+          if (e.lengthComputable) {
+            const p = Math.round((e.loaded / e.total) * 100);
+            const dt = (performance.now() - t0) / 1000;
+            const mbps = dt > 0.15 ? `${(e.loaded / 1048576 / dt).toFixed(1)} MB/s` : '';
+            bar.style.width = `${p}%`;
+            pctEl.textContent = `${p}%`;
+            st.textContent = `${fmt(e.loaded)} / ${fmt(e.total)}${mbps ? ' · ' + mbps : ''}`;
+          }
+        };
+        xhr.onload = () => (xhr.status < 300 ? resolve() : reject());
+        xhr.onerror = reject;
+        xhr.send(f);
+      });
+    }
+    bar.style.width = '100%';
+    bar.style.background = 'var(--green)';
+    st.textContent = STR[lang].done;
+    pctEl.textContent = '100%';
+    input.value = '';
+  };
+
+  async function pollStaged() {
+    try {
+      const r = await fetch(`${basePath}/staged`);
+      const d = await r.json();
+      if (d.device_name) document.getElementById('pcTitle').textContent = `Beam · ${d.device_name}`;
+      const card = document.getElementById('stagedCard');
+      const list = document.getElementById('stagedList');
+      if (d.staged && d.staged.length) {
+        card.style.display = 'flex';
+        list.innerHTML = d.staged.map(f => `
+          <a class="file-row" href="${basePath}/download/${encodeURIComponent(f.id)}">
+            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${f.name} (${fmt(f.size)})</span>
+            <span class="dl-pill">${STR[lang].dl}</span>
+          </a>`).join('');
+      } else {
+        card.style.display = 'none';
+      }
+    } catch (_) {}
+  }
+  pollStaged();
+  setInterval(pollStaged, 2500);
+})();
+</script>
+</body>
+</html>

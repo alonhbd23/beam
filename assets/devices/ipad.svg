@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <filter id="pdShadow" x="-18%" y="-10%" width="136%" height="130%">
+      <feDropShadow dx="0" dy="9" stdDeviation="9" flood-color="#0F172A" flood-opacity="0.22"/>
+    </filter>
+    <linearGradient id="pdFrame" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#E2E8F0"/>
+      <stop offset="50%" stop-color="#94A3B8"/>
+      <stop offset="100%" stop-color="#475569"/>
+    </linearGradient>
+    <linearGradient id="pdWall" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0F172A"/>
+      <stop offset="35%" stop-color="#0284C7"/>
+      <stop offset="70%" stop-color="#14B8A6"/>
+      <stop offset="100%" stop-color="#6366F1"/>
+    </linearGradient>
+    <linearGradient id="pdSheen" x1="0" y1="0" x2="0.75" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.25"/>
+      <stop offset="40%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <g filter="url(#pdShadow)">
+    <rect x="52" y="32" width="152" height="192" rx="16" fill="url(#pdFrame)"/>
+    <rect x="54.5" y="34.5" width="147" height="187" rx="14" fill="#0B0E14"/>
+    <rect x="60.5" y="40.5" width="135" height="175" rx="9" fill="url(#pdWall)"/>
+    <path d="M 60.5,148 C 102,118 148,168 195.5,126 L 195.5,215.5 L 60.5,215.5 Z" fill="#38BDF8" fill-opacity="0.28"/>
+    <rect x="98" y="206" width="60" height="5" rx="2.5" fill="#FFFFFF" fill-opacity="0.45"/>
+    <rect x="60.5" y="40.5" width="135" height="175" rx="9" fill="url(#pdSheen)"/>
+  </g>
+</svg>

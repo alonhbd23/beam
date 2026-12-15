@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <filter id="pcShadow" x="-16%" y="-12%" width="132%" height="136%">
+      <feDropShadow dx="0" dy="8" stdDeviation="8" flood-color="#0F172A" flood-opacity="0.24"/>
+    </filter>
+    <linearGradient id="monRim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#E2E8F0"/>
+      <stop offset="50%" stop-color="#94A3B8"/>
+      <stop offset="100%" stop-color="#64748B"/>
+    </linearGradient>
+    <linearGradient id="monStand" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#CBD5E1"/>
+      <stop offset="65%" stop-color="#F1F5F9"/>
+      <stop offset="100%" stop-color="#94A3B8"/>
+    </linearGradient>
+    <linearGradient id="monScreen" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#071330"/>
+      <stop offset="38%" stop-color="#0066FF"/>
+      <stop offset="74%" stop-color="#06B6D4"/>
+      <stop offset="100%" stop-color="#3B82F6"/>
+    </linearGradient>
+    <radialGradient id="monAura" cx="50%" cy="62%" r="56%">
+      <stop offset="0%" stop-color="#7DD3FC" stop-opacity="0.92"/>
+      <stop offset="52%" stop-color="#007AFF" stop-opacity="0.42"/>
+      <stop offset="100%" stop-color="#071330" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="towerBody" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#334155"/>
+      <stop offset="45%" stop-color="#1E293B"/>
+      <stop offset="100%" stop-color="#0F172A"/>
+    </linearGradient>
+    <linearGradient id="towerGlass" x1="0" y1="0" x2="0.8" y2="1">
+      <stop offset="0%" stop-color="#1E293B"/>
+      <stop offset="100%" stop-color="#090D16"/>
+    </linearGradient>
+    <linearGradient id="rtxBar" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="50%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#007AFF"/>
+    </linearGradient>
+    <linearGradient id="glassGlint" x1="0" y1="0" x2="0.7" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.24"/>
+      <stop offset="42%" stop-color="#FFFFFF" stop-opacity="0.05"/>
+      <stop offset="43%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <g filter="url(#pcShadow)">
+    <!-- Sculpted Aluminum Studio Stand (behind monitor) -->
+    <path d="M 88,162 L 114,162 L 118,196 L 84,196 Z" fill="url(#monStand)"/>
+    <rect x="68" y="194" width="66" height="5.5" rx="2.5" fill="url(#monRim)"/>
+    <rect x="70" y="194" width="62" height="2" rx="1" fill="#F8FAFC"/>
+
+    <!-- Widescreen 4K Studio Monitor -->
+    <rect x="18" y="56" width="166" height="110" rx="9" fill="url(#monRim)"/>
+    <rect x="20" y="58" width="162" height="106" rx="7.5" fill="#090C12"/>
+
+    <clipPath id="pcScreenClip">
+      <rect x="24.5" y="62.5" width="153" height="95" rx="4.2"/>
+    </clipPath>
+    <g clip-path="url(#pcScreenClip)">
+      <rect x="24.5" y="62.5" width="153" height="95" fill="url(#monScreen)"/>
+      <rect x="24.5" y="62.5" width="153" height="95" fill="url(#monAura)"/>
+      <!-- Subtle Beam concentric signal rings on monitor wallpaper -->
+      <circle cx="101" cy="122" r="26" fill="none" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2.2"/>
+      <circle cx="101" cy="122" r="44" fill="none" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="1.8"/>
+      <circle cx="101" cy="122" r="6.5" fill="#FFFFFF" fill-opacity="0.88"/>
+      <!-- Desktop Dock & Top Bar -->
+      <rect x="24.5" y="62.5" width="153" height="5" fill="#0F172A" fill-opacity="0.38"/>
+      <rect x="68" y="149" width="66" height="5.2" rx="2.6" fill="#FFFFFF" fill-opacity="0.42"/>
+      <rect x="24.5" y="62.5" width="153" height="95" fill="url(#glassGlint)"/>
+    </g>
+
+    <!-- High-End Anodized & Tempered-Glass RTX Workstation Tower (Right Side) -->
+    <rect x="172" y="76" width="66" height="123.5" rx="8" fill="url(#towerBody)" stroke="#64748B" stroke-width="1.2"/>
+    <!-- Tempered Glass Side/Front Chamber -->
+    <rect x="177" y="81.5" width="56" height="112.5" rx="5" fill="url(#towerGlass)" stroke="#334155" stroke-width="0.9"/>
+
+    <!-- Subtle Dual Illuminated ARGB Cooling Rings inside Glass -->
+    <circle cx="205" cy="106" r="14.5" fill="none" stroke="#38BDF8" stroke-opacity="0.65" stroke-width="2.6"/>
+    <circle cx="205" cy="106" r="5" fill="#0EA5E9" fill-opacity="0.45"/>
+    <circle cx="205" cy="141" r="14.5" fill="none" stroke="#007AFF" stroke-opacity="0.65" stroke-width="2.6"/>
+    <circle cx="205" cy="141" r="5" fill="#38BDF8" fill-opacity="0.45"/>
+
+    <!-- Horizontal RTX 5070 GPU Illuminated Lightbar -->
+    <rect x="181" y="122" width="48" height="4.5" rx="2.2" fill="#1E293B"/>
+    <rect x="184" y="123" width="32" height="2.4" rx="1.2" fill="url(#rtxBar)"/>
+
+    <!-- Lower PSU Shroud + Status LED -->
+    <rect x="177.5" y="168" width="55" height="25.5" rx="4" fill="#0F172A"/>
+    <circle cx="186" cy="180.5" r="2" fill="#38BDF8"/>
+    <!-- Tempered Glass Specular Reflection -->
+    <path d="M 177,81.5 L 214,81.5 L 188,194 L 177,194 Z" fill="#FFFFFF" fill-opacity="0.07"/>
+  </g>
+</svg>

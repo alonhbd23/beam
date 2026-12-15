@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <filter id="ipShadow" x="-20%" y="-10%" width="140%" height="130%">
+      <feDropShadow dx="0" dy="9" stdDeviation="9" flood-color="#0F172A" flood-opacity="0.24"/>
+    </filter>
+    <linearGradient id="ipTitanium" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#E2E8F0"/>
+      <stop offset="35%" stop-color="#94A3B8"/>
+      <stop offset="70%" stop-color="#CBD5E1"/>
+      <stop offset="100%" stop-color="#475569"/>
+    </linearGradient>
+    <linearGradient id="ipWall" x1="0.15" y1="0" x2="0.85" y2="1">
+      <stop offset="0%" stop-color="#091538"/>
+      <stop offset="30%" stop-color="#007AFF"/>
+      <stop offset="62%" stop-color="#38BDF8"/>
+      <stop offset="85%" stop-color="#A855F7"/>
+      <stop offset="100%" stop-color="#EC4899"/>
+    </linearGradient>
+    <radialGradient id="ipOrb" cx="50%" cy="46%" r="52%">
+      <stop offset="0%" stop-color="#7DD3FC" stop-opacity="0.92"/>
+      <stop offset="50%" stop-color="#2563EB" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#091538" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="ipSheen" x1="0" y1="0" x2="0.8" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.28"/>
+      <stop offset="36%" stop-color="#FFFFFF" stop-opacity="0.06"/>
+      <stop offset="37%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <g filter="url(#ipShadow)">
+    <!-- Titanium Side Buttons -->
+    <rect x="74.5" y="72" width="2.5" height="12" rx="1.2" fill="#94A3B8"/>
+    <rect x="74.5" y="92" width="2.5" height="20" rx="1.2" fill="#94A3B8"/>
+    <rect x="74.5" y="117" width="2.5" height="20" rx="1.2" fill="#94A3B8"/>
+    <rect x="179" y="98" width="2.5" height="28" rx="1.2" fill="#94A3B8"/>
+
+    <!-- Natural Titanium Outer Frame -->
+    <rect x="76.5" y="28" width="103" height="200" rx="22" fill="url(#ipTitanium)"/>
+    <!-- Ultra-thin Ceramic Shield Bezel -->
+    <rect x="79" y="30.5" width="98" height="195" rx="19.8" fill="#090C12"/>
+
+    <!-- Super Retina XDR OLED Screen -->
+    <clipPath id="ipScreen">
+      <rect x="82.5" y="34" width="91" height="188" rx="16.8"/>
+    </clipPath>
+    <g clip-path="url(#ipScreen)">
+      <rect x="82.5" y="34" width="91" height="188" fill="url(#ipWall)"/>
+      <rect x="82.5" y="34" width="91" height="188" fill="url(#ipOrb)"/>
+      <!-- iOS 18 Sculpted Glass Wave -->
+      <path d="M 78,136 C 106,108 144,158 178,118 L 178,226 L 78,226 Z" fill="#0F172A" fill-opacity="0.34"/>
+      <path d="M 78,162 C 110,136 146,184 178,150 L 178,226 L 78,226 Z" fill="#38BDF8" fill-opacity="0.25"/>
+      <!-- Lock screen subtle time / dock bar -->
+      <rect x="106" y="64" width="44" height="11" rx="3" fill="#FFFFFF" fill-opacity="0.28"/>
+      <rect x="111" y="214" width="34" height="3.2" rx="1.6" fill="#FFFFFF" fill-opacity="0.72"/>
+      <!-- Specular Glass Sheen -->
+      <rect x="82.5" y="34" width="91" height="188" fill="url(#ipSheen)"/>
+    </g>
+
+    <!-- Dynamic Island -->
+    <rect x="112" y="39.5" width="32" height="9.2" rx="4.6" fill="#05070B"/>
+    <circle cx="138.2" cy="44.1" r="2.1" fill="#111827"/>
+    <circle cx="138.2" cy="44.1" r="0.85" fill="#38BDF8" fill-opacity="0.75"/>
+  </g>
+</svg>
