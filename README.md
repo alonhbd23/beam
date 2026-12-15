@@ -10,11 +10,11 @@
     <img src="https://img.shields.io/badge/Engine-Rust-0F172A.svg?logo=rust" alt="Built with Rust" />
   </p>
   <p>
-    <a href="https://github.com/alonhbd23/beam/releases/latest"><strong>⬇ Download Prebuilt Binaries (Linux &amp; Windows)</strong></a>
+    <a href="https://github.com/alonhbd23/beam/releases/latest/download/Beam-Setup-x86_64.exe"><strong>⬇ Windows Installer (.exe)</strong></a>
     &nbsp;·&nbsp;
-    <a href="#quick-start--linux">Linux Setup</a>
+    <a href="https://github.com/alonhbd23/beam/releases/latest/download/beam_2.1.0_amd64.deb"><strong>⬇ Linux Ubuntu/Debian (.deb)</strong></a>
     &nbsp;·&nbsp;
-    <a href="#quick-start--windows-10--11">Windows Setup</a>
+    <a href="https://alonhbd23.github.io/beam/">Official Website</a>
   </p>
 </div>
 
@@ -73,10 +73,19 @@
 
 ## Quick Start — Linux
 
-### 1. Prerequisites
+### Option A: 1-Click `.deb` Package (Ubuntu, Debian, Mint, Pop!_OS)
 
-- **Rust** (`rustup`, stable toolchain)
-- **Python 3 + GTK 3 + WebKit2GTK 4.1** (for the native Wayland/X11 frameless window & freedesktop notifications):
+Download **[`beam_2.1.0_amd64.deb`](https://github.com/alonhbd23/beam/releases/latest/download/beam_2.1.0_amd64.deb)** and double-click it to install (or run `sudo apt install ./beam_2.1.0_amd64.deb`).
+
+### Option B: 1-Line Prebuilt Install (Any Linux Distro — No Rust Required)
+
+```bash
+curl -fsSL https://alonhbd23.github.io/beam/install.sh | bash
+```
+
+### Option C: Build from Source
+
+- **Prerequisites:** Rust (`rustup`) + GTK 3 / WebKit2GTK 4.1:
   - **Ubuntu / Debian:**
     ```bash
     sudo apt update
@@ -129,10 +138,10 @@ Launch Beam from your desktop app grid or run:
 
 On Windows, Beam runs **Beam LAN Mesh** (PC-to-PC) and **Turbo Wi-Fi 6 QR Drop** (instant iPhone, iPad, and Android sharing at full Wi-Fi 6 router speeds) in a frameless native app window using Edge/Chrome WebView, with one-click `Explorer` file reveal.
 
-### Option A: 1-Click Prebuilt Release (No Rust Required)
+### Option A: 1-Click Graphical Setup `.exe` (Recommended)
 
-1. Download **`beam-windows-x86_64.zip`** from **[Releases](https://github.com/alonhbd23/beam/releases/latest)** and extract it.
-2. Right-click `scripts\install-windows.ps1` → **Run with PowerShell** (or simply double-click **`beam-engine.exe`** to open Beam immediately).
+1. Download **[`Beam-Setup-x86_64.exe`](https://github.com/alonhbd23/beam/releases/latest/download/Beam-Setup-x86_64.exe)** (or standalone single-file **[`Beam-Portable-x86_64.exe`](https://github.com/alonhbd23/beam/releases/latest/download/Beam-Portable-x86_64.exe)**).
+2. Double-click **`Beam-Setup-x86_64.exe`** — installs Beam with Start Menu & Desktop shortcuts and opens Beam immediately (no Rust or admin permissions required).
 
 ### Option B: Build from Source with PowerShell
 

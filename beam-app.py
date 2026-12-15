@@ -15,11 +15,6 @@ from pathlib import Path
 # Prevent NVIDIA Wayland GBM EGL crash in WebKit2GTK 2.52
 os.environ.setdefault("WEBKIT_DISABLE_DMABUF_RENDERER", "1")
 
-import gi
-gi.require_version("Gtk", "3.0")
-gi.require_version("Gdk", "3.0")
-gi.require_version("WebKit2", "4.1")
-from gi.repository import Gdk, GdkPixbuf, Gio, GLib, Gtk, WebKit2
 
 def _resolve_beam_root() -> Path:
     if env_root := os.environ.get("BEAM_ROOT"):
@@ -29,16 +24,36 @@ def _resolve_beam_root() -> Path:
     here = Path(__file__).resolve().parent
     if (here / "assets").is_dir():
         return here
-    share = Path.home() / ".local/share/beam"
-    if (share / "assets").is_dir():
-        return share
+    for candidate in (Path.home() / ".local/share/beam", Path("/usr/share/beam")):
+        if (candidate / "assets").is_dir():
+            return candidate
     return here
 
 
+def _resolve_engine_bin() -> Path:
+    for candidate in (
+        Path.home() / ".local/bin/beam-engine",
+        Path("/usr/bin/beam-engine"),
+        Path(__file__).resolve().parent / "target/release/beam-engine",
+    ):
+        if candidate.is_file():
+            return candidate
+    return Path.home() / ".local/bin/beam-engine"
+
+
 BEAM_ROOT = _resolve_beam_root()
-ENGINE_BIN = Path.home() / ".local/bin/beam-engine"
+ENGINE_BIN = _resolve_engine_bin()
 ICON_PNG = BEAM_ROOT / "assets/beam-256.png"
 ICON_NOTIF = str(BEAM_ROOT / "assets/beam-128.png")
+
+try:
+    import gi
+    gi.require_version("Gtk", "3.0")
+    gi.require_version("Gdk", "3.0")
+    gi.require_version("WebKit2", "4.1")
+    from gi.repository import Gdk, GdkPixbuf, Gio, GLib, Gtk, WebKit2
+except Exception:
+    os.execv(str(ENGINE_BIN), [str(ENGINE_BIN), "--open-window"])
 
 
 def uri_to_local_path(uri: str) -> str | None:

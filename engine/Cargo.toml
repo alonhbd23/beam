@@ -33,5 +33,8 @@ tempfile = "3"
 url = "2"
 zbus = { version = "5", default-features = false, features = ["tokio"] }
 
+[build-dependencies]
+winresource = "0.1"
+
 [lints]
 workspace = true

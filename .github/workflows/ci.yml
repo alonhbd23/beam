@@ -13,7 +13,7 @@ permissions:
 
 jobs:
   linux:
-    name: Build (Linux x86_64)
+    name: Build (Linux .deb & tar.gz)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -21,39 +21,53 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - name: Build beam-engine (Linux)
         run: cargo build --release -p beam-engine
-      - name: Package Linux bundle
+      - name: Build Debian/Ubuntu .deb & portable tar.gz
         run: |
+          chmod +x packaging/linux/build-deb.sh scripts/install-linux.sh beam-app.py
+          ./packaging/linux/build-deb.sh 2.1.0
           mkdir -p dist/beam-linux-x86_64
           cp target/release/beam-engine dist/beam-linux-x86_64/
           cp beam-app.py LICENSE README.md THIRD_PARTY_NOTICES.md dist/beam-linux-x86_64/
           cp -r ui assets scripts dist/beam-linux-x86_64/
-          tar -C dist -czf beam-linux-x86_64.tar.gz beam-linux-x86_64
+          tar -C dist -czf dist/beam-linux-x86_64.tar.gz beam-linux-x86_64
       - uses: actions/upload-artifact@v4
         with:
-          name: beam-linux-x86_64
-          path: beam-linux-x86_64.tar.gz
+          name: beam-linux-packages
+          path: |
+            dist/beam_2.1.0_amd64.deb
+            dist/beam-linux-x86_64.tar.gz
 
   windows:
-    name: Build (Windows x86_64)
+    name: Build (Windows Setup .exe & zip)
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
-      - name: Build beam-engine (Windows)
+      - name: Build beam-engine.exe (Windows)
         run: cargo build --release -p beam-engine
-      - name: Package Windows bundle
+      - name: Build Beam-Setup-x86_64.exe (Inno Setup) & Portable packages
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path dist/beam-windows-x86_64 | Out-Null
+          Copy-Item target/release/beam-engine.exe dist/Beam-Portable-x86_64.exe
           Copy-Item target/release/beam-engine.exe dist/beam-windows-x86_64/
           Copy-Item LICENSE, README.md, THIRD_PARTY_NOTICES.md dist/beam-windows-x86_64/
           Copy-Item -Recurse ui, assets, scripts dist/beam-windows-x86_64/
-          Compress-Archive -Path dist/beam-windows-x86_64/* -DestinationPath beam-windows-x86_64.zip
+          Compress-Archive -Path dist/beam-windows-x86_64/* -DestinationPath dist/beam-windows-x86_64.zip
+
+          $Iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $Iscc)) {
+            choco install innosetup --no-progress -y
+          }
+          & $Iscc packaging\windows\beam.iss
       - uses: actions/upload-artifact@v4
         with:
-          name: beam-windows-x86_64
-          path: beam-windows-x86_64.zip
+          name: beam-windows-packages
+          path: |
+            dist/Beam-Setup-x86_64.exe
+            dist/Beam-Portable-x86_64.exe
+            dist/beam-windows-x86_64.zip
 
   release:
     name: Publish GitHub Release
@@ -70,5 +84,8 @@ jobs:
         with:
           generate_release_notes: true
           files: |
-            artifacts/beam-linux-x86_64/beam-linux-x86_64.tar.gz
-            artifacts/beam-windows-x86_64/beam-windows-x86_64.zip
+            artifacts/beam-windows-packages/Beam-Setup-x86_64.exe
+            artifacts/beam-windows-packages/Beam-Portable-x86_64.exe
+            artifacts/beam-windows-packages/beam-windows-x86_64.zip
+            artifacts/beam-linux-packages/beam_2.1.0_amd64.deb
+            artifacts/beam-linux-packages/beam-linux-x86_64.tar.gz

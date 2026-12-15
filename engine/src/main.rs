@@ -9,6 +9,7 @@ mod airdrop_engine;
 mod base64_util;
 #[cfg(target_os = "linux")]
 mod bluez;
+mod embedded_assets;
 mod http_server;
 mod lan_engine;
 mod state;

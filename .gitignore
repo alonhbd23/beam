@@ -4,5 +4,7 @@ __pycache__/
 *.pyc
 *.tar.gz
 *.zip
+*.deb
+*.exe
 .DS_Store
 Thumbs.db

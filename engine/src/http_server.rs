@@ -11,6 +11,7 @@ use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::{TcpListener, TcpStream};
 
 use crate::airdrop_engine::AirDropHandle;
+use crate::embedded_assets;
 use crate::lan_engine::{self, unique_path};
 use crate::state::{
     AutoAcceptMode, DiscoverMode, HistoryEntry, SharedState, StagedFile, TransferView, now_ms,
@@ -282,19 +283,19 @@ async fn serve_desktop_conn(
         ("GET", "/") | ("GET", "/index.html") => {
             let html = tokio::fs::read(ui_dir.join("desktop.html"))
                 .await
-                .unwrap_or_else(|_| b"<h1>Beam UI loading...</h1>".to_vec());
+                .unwrap_or_else(|_| embedded_assets::DESKTOP_HTML.to_vec());
             send_response(&mut stream, "200 OK", "text/html; charset=utf-8", &html).await
         }
         ("GET", "/assets/beam.svg") => {
             let svg = tokio::fs::read(assets_dir.join("beam.svg"))
                 .await
-                .unwrap_or_default();
+                .unwrap_or_else(|_| embedded_assets::BEAM_SVG.to_vec());
             send_response(&mut stream, "200 OK", "image/svg+xml", &svg).await
         }
         ("GET", "/assets/qrcode.min.js") => {
             let js = tokio::fs::read(assets_dir.join("qrcode.min.js"))
                 .await
-                .unwrap_or_default();
+                .unwrap_or_else(|_| embedded_assets::QRCODE_JS.to_vec());
             send_response(&mut stream, "200 OK", "application/javascript; charset=utf-8", &js).await
         }
         ("GET", p) if p.starts_with("/assets/devices/") => {
@@ -310,6 +311,8 @@ async fn serve_desktop_conn(
                     "image/png"
                 };
                 send_response(&mut stream, "200 OK", ct, &bytes).await
+            } else if let Some((ct, bytes)) = embedded_assets::get_device_asset(fname) {
+                send_response(&mut stream, "200 OK", ct, bytes).await
             } else {
                 send_response(&mut stream, "404 Not Found", "text/plain", b"Not Found").await
             }
@@ -709,7 +712,7 @@ async fn serve_turbo_conn(
     if head.path == "/assets/beam.svg" {
         let svg = tokio::fs::read(assets_dir.join("beam.svg"))
             .await
-            .unwrap_or_default();
+            .unwrap_or_else(|_| embedded_assets::BEAM_SVG.to_vec());
         return send_response(&mut stream, "200 OK", "image/svg+xml", &svg).await;
     }
 
@@ -730,7 +733,7 @@ async fn serve_turbo_conn(
         ("GET", "") | ("GET", "/") => {
             let html = tokio::fs::read(ui_dir.join("mobile.html"))
                 .await
-                .unwrap_or_else(|_| b"<h1>Beam Turbo</h1>".to_vec());
+                .unwrap_or_else(|_| embedded_assets::MOBILE_HTML.to_vec());
             send_response(&mut stream, "200 OK", "text/html; charset=utf-8", &html).await
         }
         ("GET", "/staged") => {

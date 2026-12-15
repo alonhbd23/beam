@@ -342,11 +342,11 @@
   </p>
 
   <div class="cta-row">
-    <a class="btn btn-primary btn-lg" id="btnDlLinux" href="https://github.com/alonhbd23/beam/releases/latest/download/beam-linux-x86_64.tar.gz">
-      ⬇ Download for Linux (x86_64)
+    <a class="btn btn-primary btn-lg" id="btnDlLinux" href="https://github.com/alonhbd23/beam/releases/latest/download/beam_2.1.0_amd64.deb">
+      ⬇ Download for Linux (.deb Installer)
     </a>
-    <a class="btn btn-lg" id="btnDlWin" href="https://github.com/alonhbd23/beam/releases/latest/download/beam-windows-x86_64.zip">
-      ⬇ Download for Windows (10 / 11)
+    <a class="btn btn-lg" id="btnDlWin" href="https://github.com/alonhbd23/beam/releases/latest/download/Beam-Setup-x86_64.exe">
+      ⬇ Download for Windows (.exe Installer)
     </a>
     <a class="btn btn-lg" href="https://github.com/alonhbd23/beam" target="_blank" rel="noopener">
       View Source on GitHub →
@@ -389,20 +389,16 @@
   <div class="install-grid">
     <div class="card">
       <h3>Linux (Ubuntu, Debian, Fedora, Arch)</h3>
-      <p>Builds the native Rust daemon, desktop launcher, icons, and user service:</p>
+      <p>Double-click <code>beam_2.1.0_amd64.deb</code> above, or install prebuilt binaries on any distro in one line:</p>
       <div class="code-box" id="codeLinux">
-        <button class="copy-btn" onclick="copyCode('codeLinux', this)">Copy</button>git clone https://github.com/alonhbd23/beam.git
-cd beam
-./scripts/install-linux.sh</div>
+        <button class="copy-btn" onclick="copyCode('codeLinux', this)">Copy</button>curl -fsSL https://alonhbd23.github.io/beam/install.sh | bash</div>
     </div>
 
     <div class="card">
       <h3>Windows 10 &amp; Windows 11</h3>
-      <p>Download <code>beam-windows-x86_64.zip</code> above and run <code>beam-engine.exe</code>, or build via PowerShell:</p>
+      <p>Download and run <strong><code>Beam-Setup-x86_64.exe</code></strong> above (1-click graphical setup wizard, no admin or Rust needed), or grab the standalone <code>Beam-Portable-x86_64.exe</code> from <a href="https://github.com/alonhbd23/beam/releases/latest" style="color:var(--signal);font-weight:600">Releases</a>.</p>
       <div class="code-box" id="codeWin">
-        <button class="copy-btn" onclick="copyCode('codeWin', this)">Copy</button>git clone https://github.com/alonhbd23/beam.git
-cd beam
-powershell -ExecutionPolicy Bypass -File .\scripts\install-windows.ps1</div>
+        <button class="copy-btn" onclick="copyCode('codeWin', this)">Copy</button>winget / Direct Installer: Beam-Setup-x86_64.exe</div>
     </div>
   </div>
 </section>
