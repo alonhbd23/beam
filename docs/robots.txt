@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://alonhbd23.github.io/beam/sitemap.xml
