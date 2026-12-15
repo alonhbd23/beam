@@ -1,0 +1,34 @@
+name: Bug Report
+description: Report a bug on Linux, Windows, iOS AirDrop, or Turbo Wi-Fi 6 QR
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: os
+    attributes:
+      label: Desktop Operating System
+      options:
+        - Linux (Ubuntu / Debian)
+        - Linux (Fedora / Arch / Other)
+        - Windows 11
+        - Windows 10
+    validations:
+      required: true
+  - type: dropdown
+    id: transport
+    attributes:
+      label: Transport Mode
+      options:
+        - Native Apple AirDrop (AWDL + BLE on Linux)
+        - Turbo Wi-Fi 6 QR Drop (iPhone / Android Camera)
+        - Beam-to-Beam LAN (Linux <-> Windows)
+        - Desktop UI / Window Shell
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: What happened?
+      description: Steps to reproduce, expected behavior, and Wi-Fi chipset / channel if AirDrop-related.
+    validations:
+      required: true

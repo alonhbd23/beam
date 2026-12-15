@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Beam — Native AirDrop &amp; 100 MB/s Wi-Fi 6 Sharing for Linux &amp; Windows</title>
+<meta name="description" content="Apple-grade AirDrop (AWDL) and 100 MB/s Wi-Fi 6 QR file sharing for Linux and Windows, built in Rust. Zero phone app required. 100% local &amp; MIT open-source." />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Beam — AirDrop &amp; 100 MB/s Wi-Fi 6 Sharing for Linux &amp; Windows" />
+<meta property="og:description" content="Native iOS &amp; macOS Share Sheet over AWDL + zero-app 100 MB/s QR Turbo Drop. Built in Rust. MIT licensed." />
+<meta property="og:url" content="https://alonhbd23.github.io/beam/" />
+<meta property="og:image" content="https://alonhbd23.github.io/beam/social-preview.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Beam — AirDrop for Linux &amp; Windows in Rust" />
+<meta name="twitter:description" content="Native iOS &amp; macOS Share Sheet over AWDL + 100 MB/s Wi-Fi 6 QR Drop. Zero phone app required." />
+<meta name="twitter:image" content="https://alonhbd23.github.io/beam/social-preview.png" />
+<link rel="icon" type="image/svg+xml" href="https://raw.githubusercontent.com/alonhbd23/beam/main/assets/beam.svg" />
+<style>
+  :root {
+    --bg: #F6F9FE;
+    --surface: rgba(255, 255, 255, 0.82);
+    --surface-strong: #FFFFFF;
+    --ink: #0F172A;
+    --ink-secondary: #475569;
+    --ink-tertiary: #64748B;
+    --rim: rgba(15, 23, 42, 0.08);
+    --signal: #007AFF;
+    --signal-hover: #0066D6;
+    --emerald: #10B981;
+    --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", system-ui, sans-serif;
+    background:
+      radial-gradient(920px 540px at 50% -8%, rgba(0, 122, 255, 0.11), transparent 68%),
+      radial-gradient(640px 460px at 88% 18%, rgba(56, 189, 248, 0.09), transparent 65%),
+      var(--bg);
+    color: var(--ink);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; text-decoration: none; }
+
+  .nav {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    background: rgba(246, 249, 254, 0.78);
+    border-bottom: 1px solid var(--rim);
+  }
+  .nav-inner {
+    max-width: 1080px;
+    margin: 0 auto;
+    height: 64px;
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    font-weight: 750;
+    font-size: 19px;
+    letter-spacing: -0.025em;
+  }
+  .brand img {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    box-shadow: 0 4px 12px rgba(0, 122, 255, 0.22);
+  }
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 40px;
+    padding: 0 16px;
+    border-radius: 11px;
+    font-size: 14px;
+    font-weight: 600;
+    border: 1px solid var(--rim);
+    background: var(--surface-strong);
+    color: var(--ink);
+    cursor: pointer;
+    transition: transform 150ms var(--ease-spring), background-color 150ms ease, box-shadow 150ms ease;
+  }
+  .btn:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(15, 23, 42, 0.07); }
+  .btn:active { transform: scale(0.98); }
+  .btn-primary {
+    background: var(--signal);
+    border-color: rgba(255, 255, 255, 0.2);
+    color: #FFFFFF;
+    box-shadow: 0 8px 22px rgba(0, 122, 255, 0.26);
+  }
+  .btn-primary:hover {
+    background: var(--signal-hover);
+    box-shadow: 0 10px 26px rgba(0, 122, 255, 0.34);
+  }
+  .btn-lg {
+    height: 48px;
+    padding: 0 22px;
+    border-radius: 13px;
+    font-size: 15px;
+  }
+
+  .hero {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 68px 24px 40px;
+    text-align: center;
+  }
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: rgba(0, 122, 255, 0.09);
+    border: 1px solid rgba(0, 122, 255, 0.18);
+    color: var(--signal);
+    font-size: 13px;
+    font-weight: 650;
+    margin-bottom: 22px;
+  }
+  .eyebrow-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--emerald);
+  }
+  h1 {
+    font-size: clamp(36px, 5.4vw, 60px);
+    font-weight: 800;
+    line-height: 1.08;
+    letter-spacing: -0.038em;
+    max-width: 820px;
+    margin: 0 auto 20px;
+  }
+  h1 span { color: var(--signal); }
+  .lead {
+    font-size: clamp(17px, 2vw, 20px);
+    color: var(--ink-secondary);
+    max-width: 670px;
+    margin: 0 auto 32px;
+    font-weight: 450;
+  }
+  .cta-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .sub-note {
+    font-size: 13px;
+    color: var(--ink-tertiary);
+  }
+
+  .showcase-frame {
+    max-width: 980px;
+    margin: 38px auto 0;
+    border-radius: 22px;
+    overflow: hidden;
+    background: #FFFFFF;
+    border: 1px solid rgba(15, 23, 42, 0.10);
+    box-shadow: 0 28px 70px rgba(15, 23, 42, 0.13), 0 4px 16px rgba(15, 23, 42, 0.05);
+  }
+  .showcase-frame img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .section {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 72px 24px 20px;
+  }
+  .section-title {
+    font-size: 30px;
+    font-weight: 780;
+    letter-spacing: -0.03em;
+    text-align: center;
+    margin-bottom: 12px;
+  }
+  .section-sub {
+    text-align: center;
+    color: var(--ink-secondary);
+    max-width: 620px;
+    margin: 0 auto 40px;
+    font-size: 16.5px;
+  }
+
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    gap: 20px;
+  }
+  .card {
+    background: var(--surface);
+    backdrop-filter: blur(18px);
+    border: 1px solid var(--rim);
+    border-radius: 20px;
+    padding: 26px;
+    box-shadow: 0 8px 28px rgba(15, 23, 42, 0.04);
+  }
+  .card-tag {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(0, 122, 255, 0.10);
+    color: var(--signal);
+    margin-bottom: 14px;
+  }
+  .card-tag.green {
+    background: rgba(16, 185, 129, 0.12);
+    color: #059669;
+  }
+  .card h3 {
+    font-size: 19px;
+    font-weight: 720;
+    letter-spacing: -0.02em;
+    margin-bottom: 8px;
+  }
+  .card p {
+    font-size: 14.5px;
+    color: var(--ink-secondary);
+  }
+
+  .install-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    gap: 20px;
+  }
+  .code-box {
+    margin-top: 14px;
+    background: #0F172A;
+    color: #E2E8F0;
+    border-radius: 13px;
+    padding: 15px 16px;
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 13px;
+    line-height: 1.65;
+    overflow-x: auto;
+    position: relative;
+  }
+  .copy-btn {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    padding: 4px 10px;
+    border-radius: 7px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(255, 255, 255, 0.08);
+    color: #CBD5E1;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .copy-btn:hover { background: rgba(255, 255, 255, 0.16); color: #FFF; }
+
+  .shots-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+    gap: 20px;
+  }
+  .shot-card {
+    background: var(--surface-strong);
+    border: 1px solid var(--rim);
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.06);
+  }
+  .shot-card img { display: block; width: 100%; height: auto; }
+  .shot-caption {
+    padding: 12px 16px;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--ink-secondary);
+    border-top: 1px solid var(--rim);
+    text-align: center;
+  }
+
+  footer {
+    max-width: 1080px;
+    margin: 64px auto 0;
+    padding: 28px 24px 48px;
+    border-top: 1px solid var(--rim);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 13.5px;
+    color: var(--ink-tertiary);
+  }
+  footer a { color: var(--signal); font-weight: 600; }
+
+  @media (max-width: 600px) {
+    .shots-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <a class="brand" href="#">
+      <img src="https://raw.githubusercontent.com/alonhbd23/beam/main/assets/beam.svg" alt="Beam" />
+      <span>Beam</span>
+    </a>
+    <div class="nav-links">
+      <a class="btn" href="https://github.com/alonhbd23/beam/releases/latest">Releases</a>
+      <a class="btn btn-primary" href="https://github.com/alonhbd23/beam" target="_blank" rel="noopener">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.09 3.29 9.4 7.86 10.92.58.11.79-.25.79-.56v-2.01c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.68-1.28-1.68-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.59.24 2.76.12 3.05.74.81 1.18 1.83 1.18 3.09 0 4.41-2.69 5.38-5.26 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
+        Star on GitHub
+      </a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="eyebrow">
+    <span class="eyebrow-dot"></span>
+    <span>v2.1.0 Open Source · Rust · MIT License</span>
+  </div>
+  <h1>Apple-grade <span>AirDrop</span> for Linux &amp; Windows.</h1>
+  <p class="lead">
+    Show up natively inside your iPhone &amp; Mac Share Sheet on Linux without dropping Wi-Fi — or scan a QR code on Linux &amp; Windows to beam 4K videos at <strong>100 MB/s</strong> with zero phone app.
+  </p>
+
+  <div class="cta-row">
+    <a class="btn btn-primary btn-lg" id="btnDlLinux" href="https://github.com/alonhbd23/beam/releases/latest/download/beam-linux-x86_64.tar.gz">
+      ⬇ Download for Linux (x86_64)
+    </a>
+    <a class="btn btn-lg" id="btnDlWin" href="https://github.com/alonhbd23/beam/releases/latest/download/beam-windows-x86_64.zip">
+      ⬇ Download for Windows (10 / 11)
+    </a>
+    <a class="btn btn-lg" href="https://github.com/alonhbd23/beam" target="_blank" rel="noopener">
+      View Source on GitHub →
+    </a>
+  </div>
+  <div class="sub-note">100% offline on your local network · Zero cloud servers · Zero file-size limits</div>
+
+  <div class="showcase-frame">
+    <img src="screenshots/beam-demo.gif" alt="Beam Live Demo — 4K Transfer, Turbo QR, and Dark Mode" />
+  </div>
+</header>
+
+<section class="section">
+  <h2 class="section-title">Three Transports. One Spatial Radar.</h2>
+  <p class="section-sub">Beam automatically pairs native Apple proximity protocols with full-bandwidth Wi-Fi 6 router streaming.</p>
+
+  <div class="grid-3">
+    <div class="card">
+      <span class="card-tag">Linux ↔ iPhone / iPad / Mac</span>
+      <h3>Native Apple AirDrop (AWDL)</h3>
+      <p>Advertises over Apple Wireless Direct Link (<code>awdl0</code>) and Bluetooth Low Energy so your PC appears directly in the native iOS &amp; macOS Share Sheet — while keeping home Wi-Fi connected.</p>
+    </div>
+    <div class="card">
+      <span class="card-tag green">60–120 MB/s · Linux &amp; Windows</span>
+      <h3>Turbo Wi-Fi 6 QR Drop</h3>
+      <p>Point your iPhone or Android camera at the Turbo QR sheet. Opens an instant Spatial Glass drop UI in mobile Safari/Chrome to stream multi-GB 4K ProRes videos at full router speed.</p>
+    </div>
+    <div class="card">
+      <span class="card-tag">Linux ↔ Windows ↔ Linux</span>
+      <h3>Beam LAN Workstation Mesh</h3>
+      <p>Zero-config UDP discovery and raw TCP streaming across Linux and Windows computers on the same network, complete with trusted-device auto-accept.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <h2 class="section-title">Install in One Minute</h2>
+  <p class="section-sub">Download prebuilt binaries above or build from source with Cargo.</p>
+
+  <div class="install-grid">
+    <div class="card">
+      <h3>Linux (Ubuntu, Debian, Fedora, Arch)</h3>
+      <p>Builds the native Rust daemon, desktop launcher, icons, and user service:</p>
+      <div class="code-box" id="codeLinux">
+        <button class="copy-btn" onclick="copyCode('codeLinux', this)">Copy</button>git clone https://github.com/alonhbd23/beam.git
+cd beam
+./scripts/install-linux.sh</div>
+    </div>
+
+    <div class="card">
+      <h3>Windows 10 &amp; Windows 11</h3>
+      <p>Download <code>beam-windows-x86_64.zip</code> above and run <code>beam-engine.exe</code>, or build via PowerShell:</p>
+      <div class="code-box" id="codeWin">
+        <button class="copy-btn" onclick="copyCode('codeWin', this)">Copy</button>git clone https://github.com/alonhbd23/beam.git
+cd beam
+powershell -ExecutionPolicy Bypass -File .\scripts\install-windows.ps1</div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <h2 class="section-title">Designed to Feel Native</h2>
+  <p class="section-sub">Light &amp; Midnight Spatial Glass themes, Apple hardware archetypes, and built-in English + RTL localization.</p>
+
+  <div class="shots-grid">
+    <div class="shot-card">
+      <img src="screenshots/beam-radar-light.png" alt="Beam Light Mode" loading="lazy" />
+      <div class="shot-caption">Spatial Glass Radar — Light Mode</div>
+    </div>
+    <div class="shot-card">
+      <img src="screenshots/beam-radar-dark.png" alt="Beam Midnight Dark Mode" loading="lazy" />
+      <div class="shot-caption">Midnight Spatial Glass — Dark Mode</div>
+    </div>
+    <div class="shot-card">
+      <img src="screenshots/beam-turbo-qr.png" alt="Beam Turbo Wi-Fi 6 QR" loading="lazy" />
+      <div class="shot-caption">100 MB/s Wi-Fi 6 Turbo QR (Zero Phone App)</div>
+    </div>
+    <div class="shot-card">
+      <img src="screenshots/beam-rtl-hebrew.png" alt="Beam Native RTL Support" loading="lazy" />
+      <div class="shot-caption">English (Default) + Native RTL Localization</div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div>Released under the <strong>MIT License</strong> · Built in Rust by <a href="https://github.com/alonhbd23">Alon Bendavid</a></div>
+  <div><a href="https://github.com/alonhbd23/beam">GitHub</a> &nbsp;·&nbsp; <a href="https://github.com/alonhbd23/beam/releases">Releases</a> &nbsp;·&nbsp; <a href="https://github.com/alonhbd23/beam/issues">Issues</a></div>
+</footer>
+
+<script>
+  if (navigator.userAgent.toLowerCase().includes('win')) {
+    const win = document.getElementById('btnDlWin');
+    const lin = document.getElementById('btnDlLinux');
+    win.classList.add('btn-primary');
+    lin.classList.remove('btn-primary');
+    win.parentNode.insertBefore(win, lin);
+  }
+  function copyCode(id, btn) {
+    const el = document.getElementById(id).cloneNode(true);
+    el.querySelector('button')?.remove();
+    navigator.clipboard.writeText(el.textContent.trim());
+    btn.textContent = 'Copied!';
+    setTimeout(() => { btn.textContent = 'Copy'; }, 1600);
+  }
+</script>
+</body>
+</html>
