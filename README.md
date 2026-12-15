@@ -3,10 +3,18 @@
   <h1>Beam</h1>
   <p><strong>Apple-grade AirDrop &amp; 100 MB/s Wi-Fi 6 file sharing for Linux and Windows</strong></p>
   <p>
+    <a href="https://github.com/alonhbd23/beam/releases/latest"><img src="https://img.shields.io/github/v/release/alonhbd23/beam?color=007AFF&label=Release" alt="Latest Release" /></a>
     <a href="https://github.com/alonhbd23/beam/actions/workflows/ci.yml"><img src="https://github.com/alonhbd23/beam/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
     <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-007AFF.svg" alt="MIT License" /></a>
     <img src="https://img.shields.io/badge/Platform-Linux%20%7C%20Windows-10B981.svg" alt="Linux and Windows" />
     <img src="https://img.shields.io/badge/Engine-Rust-0F172A.svg?logo=rust" alt="Built with Rust" />
+  </p>
+  <p>
+    <a href="https://github.com/alonhbd23/beam/releases/latest"><strong>⬇ Download Prebuilt Binaries (Linux &amp; Windows)</strong></a>
+    &nbsp;·&nbsp;
+    <a href="#quick-start--linux">Linux Setup</a>
+    &nbsp;·&nbsp;
+    <a href="#quick-start--windows-10--11">Windows Setup</a>
   </p>
 </div>
 
@@ -15,20 +23,26 @@
 **Beam** brings a true Apple AirDrop experience to **Linux** and **Windows** desktops. Powered by a lightweight native **Rust** engine and a macOS Sequoia-inspired **Spatial Glass** interface, Beam lets you beam photos, 4K videos, folders, and links between iPhones, iPads, Macs, Linux workstations, and Windows PCs — completely offline on your local network, with zero cloud uploads and zero file-size limits.
 
 <p align="center">
-  <img src="docs/screenshots/beam-radar-light.png" width="880" alt="Beam Radar UI — Light Mode" />
+  <img src="docs/screenshots/beam-demo.gif" width="880" alt="Beam Live Demo — 4K Transfer, Turbo Wi-Fi 6 QR, and Dark Mode" />
 </p>
 
 <table>
   <tr>
-    <td align="center" width="33%">
+    <td align="center" width="50%">
+      <img src="docs/screenshots/beam-radar-light.png" alt="Beam Radar Light Mode" />
+      <br /><sub><strong>Spatial Glass Radar (Light)</strong></sub>
+    </td>
+    <td align="center" width="50%">
       <img src="docs/screenshots/beam-radar-dark.png" alt="Beam Midnight Dark Mode" />
-      <br /><sub><strong>Midnight Spatial Glass</strong></sub>
+      <br /><sub><strong>Midnight Spatial Glass (Dark)</strong></sub>
     </td>
-    <td align="center" width="33%">
+  </tr>
+  <tr>
+    <td align="center" width="50%">
       <img src="docs/screenshots/beam-turbo-qr.png" alt="Beam Turbo Wi-Fi 6 QR Sheet" />
-      <br /><sub><strong>100 MB/s Wi-Fi 6 Turbo QR</strong></sub>
+      <br /><sub><strong>100 MB/s Wi-Fi 6 Turbo QR (Zero Phone App)</strong></sub>
     </td>
-    <td align="center" width="33%">
+    <td align="center" width="50%">
       <img src="docs/screenshots/beam-rtl-hebrew.png" alt="Beam Native RTL Localization" />
       <br /><sub><strong>English + Native RTL (Hebrew)</strong></sub>
     </td>
@@ -115,7 +129,12 @@ Launch Beam from your desktop app grid or run:
 
 On Windows, Beam runs **Beam LAN Mesh** (PC-to-PC) and **Turbo Wi-Fi 6 QR Drop** (instant iPhone, iPad, and Android sharing at full Wi-Fi 6 router speeds) in a frameless native app window using Edge/Chrome WebView, with one-click `Explorer` file reveal.
 
-### Option A: Build & Install with PowerShell
+### Option A: 1-Click Prebuilt Release (No Rust Required)
+
+1. Download **`beam-windows-x86_64.zip`** from **[Releases](https://github.com/alonhbd23/beam/releases/latest)** and extract it.
+2. Right-click `scripts\install-windows.ps1` → **Run with PowerShell** (or simply double-click **`beam-engine.exe`** to open Beam immediately).
+
+### Option B: Build from Source with PowerShell
 
 1. Install [Rust for Windows (`rustup-init.exe`)](https://rustup.rs/).
 2. Run in **PowerShell**:
@@ -127,10 +146,6 @@ powershell -ExecutionPolicy Bypass -File .\scripts\install-windows.ps1
 ```
 
 This compiles `beam-engine.exe`, installs Beam into `%LOCALAPPDATA%\Beam`, and creates **Beam** shortcuts on your Desktop and Start Menu. When Windows Defender Firewall prompts on first launch, allow Beam on **Private networks**.
-
-### Option B: Prebuilt CI Artifact
-
-Download `beam-windows-x86_64.zip` from the latest [GitHub Actions CI run](https://github.com/alonhbd23/beam/actions), extract it, and run `scripts\install-windows.ps1` (or double-click `beam-engine.exe`).
 
 ---
 
